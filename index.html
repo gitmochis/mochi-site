@@ -6,6 +6,7 @@
   <title>Mochi Brothers · A referência não compete</title>
   <meta name="description" content="Mochi Brothers — a arte de construir o natural com a inteligência digital." />
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/comercial.css" />
 </head>
 <body class="is-loading">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -16,7 +17,7 @@
       <a href="#topo" data-menu-link><span>Início</span></a>
       <a href="/cases/" data-menu-link><span>Cases</span></a>
       <a href="/metodo/" data-menu-link><span>O método</span></a>
-      <a href="/proposta/" data-menu-link><span>Sua proposta</span></a>
+      <a href="#planos" data-menu-link><span>Planos</span></a>
       <a href="#contato" data-menu-link><span>Contato</span></a>
     </nav>
     <div class="menu__langs" aria-label="Idiomas (em breve)"><span>BR</span><span>EN</span><span>ES</span><span>FR</span></div>
@@ -42,7 +43,7 @@
         <nav class="header__nav" aria-label="Navegação">
           <a class="pill" href="/metodo/"><span class="pill__t">MÉTODO</span></a>
           <a class="pill" href="/cases/"><span class="pill__t">CASES</span></a>
-          <a class="pill" href="/proposta/"><span class="pill__t">PROPOSTA</span></a>
+          <a class="pill" href="#planos"><span class="pill__t">PLANOS</span></a>
         </nav>
       </header>
 
@@ -83,6 +84,48 @@
         <span class="btn__label">O Método Satori</span>
         <span class="btn__arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 15.8333L15.8333 4.16667M15.8333 15.8333V4.16667H4.16667" stroke-width="1.5" stroke="currentColor"/></svg></span>
       </a>
+    </section>
+
+    <!-- CONSULTORIA / oferta comercial atual, com a identidade visual do site -->
+    <section class="commerce commerce--services" id="consultoria" aria-labelledby="consultoria-titulo">
+      <div class="commerce__head" data-batch>
+        <div>
+          <p class="commerce__eyebrow">A consultoria</p>
+          <h2 id="consultoria-titulo">Não é sobre fazer mais.<br>É sobre fazer <em>sentido.</em></h2>
+        </div>
+        <p class="commerce__intro">Da essência da marca ao encontro com as pessoas certas. Trabalhamos junto ao seu negócio para transformar ações isoladas em uma direção consistente.</p>
+      </div>
+      <div class="commerce__services">
+        <article class="commerce__service" data-batch>
+          <h3>Marca</h3>
+          <h4>Clareza para ser reconhecido.</h4>
+          <p>Posicionamento, identidade e linguagem conectados ao que torna o seu negócio único.</p>
+        </article>
+        <article class="commerce__service" data-batch>
+          <h3>Site</h3>
+          <h4>Sua marca, de portas abertas.</h4>
+          <p>Uma presença digital que traduz sua proposta e facilita o próximo passo do seu cliente.</p>
+        </article>
+        <article class="commerce__service" data-batch>
+          <h3>Redes sociais</h3>
+          <h4>Presença que faz sentido.</h4>
+          <p>Estratégia e conteúdo para construir relações, com consistência e uma voz própria.</p>
+        </article>
+        <article class="commerce__service" data-batch>
+          <h3>Anúncios</h3>
+          <h4>Encontre quem precisa de você.</h4>
+          <p>Campanhas orientadas pela estratégia, com acompanhamento e ajustes contínuos.</p>
+        </article>
+        <article class="commerce__service" data-batch>
+          <h3>Comunidade</h3>
+          <h4>De audiência a pertencimento.</h4>
+          <p>Criação e gestão de espaços de conexão, com apoio a eventos e experiências de marca.</p>
+        </article>
+      </div>
+      <div class="commerce__tail">
+        <p>As frentes de atuação variam conforme o plano. Conheça a comparação abaixo.</p>
+        <a class="btn commerce__cta" href="#planos"><span class="btn__label">Conhecer os planos</span><span class="btn__arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 15.8333L15.8333 4.16667M15.8333 15.8333V4.16667H4.16667" stroke-width="1.5" stroke="currentColor"/></svg></span></a>
+      </div>
     </section>
 
     <!-- 03 / CASES EM DESTAQUE -->
@@ -278,6 +321,52 @@
         <p class="mrm" style="--l:-20;--t:561">MÉTODO SATORI.</p>
       </div>
     </section>
+    <!-- PLANOS / mesmos escopos, prazos e valores da oferta atual -->
+    <section class="commerce commerce--plans" id="planos" aria-labelledby="planos-titulo" data-commercial-plans>
+      <div class="commerce__head" data-batch>
+        <div>
+          <p class="commerce__eyebrow">Planos de consultoria</p>
+          <h2 id="planos-titulo">Seu momento.<br>Seu próximo <em>passo.</em></h2>
+        </div>
+        <p class="commerce__intro">Escolha a profundidade da parceria.<br>Nós conectamos a estratégia à prática, mês após mês.</p>
+      </div>
+      <fieldset class="commerce__terms">
+        <legend>Prazo da consultoria</legend>
+        <div class="commerce__options">
+          <label><input type="radio" name="prazo-consultoria" value="anual" checked><span>Anual</span></label>
+          <label><input type="radio" name="prazo-consultoria" value="semestral"><span>6 meses</span></label>
+          <label><input type="radio" name="prazo-consultoria" value="mensal"><span>Sem fidelidade</span></label>
+        </div>
+        <p class="commerce__term-note" data-term-note aria-live="polite">Compromisso de 12 meses · valores mensais</p>
+      </fieldset>
+      <div class="commerce__plans" aria-live="polite">
+        <article class="commerce__plan" aria-label="Plano Basic" data-batch>
+          <div class="commerce__plan-title"><h3>Basic</h3></div>
+          <p class="commerce__plan-description">Direção e consistência para começar a crescer.</p>
+          <p class="commerce__price"><span>R$</span> <strong data-commercial-price="Basic">3.000</strong> <small>/mês</small></p>
+          <a class="btn commerce__cta" href="mailto:admin@mochibrothers.com?subject=Consultoria%20Basic%20%E2%80%94%20Anual" data-commercial-contact="Basic"><span class="btn__label">Conversar sobre o Basic</span><span class="btn__arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 15.8333L15.8333 4.16667M15.8333 15.8333V4.16667H4.16667" stroke-width="1.5" stroke="currentColor"/></svg></span></a>
+          <ul class="commerce__features"><li>Estratégia de crescimento</li><li>Instagram e Facebook</li><li>Planejamento de conteúdo</li></ul>
+          <p class="commerce__plan-note">Foco em estratégia e redes sociais. Não inclui branding completo ou site.</p>
+        </article>
+        <article class="commerce__plan commerce__plan--pro" aria-label="Plano Pro" data-batch>
+          <div class="commerce__plan-title"><h3>Pro</h3><span class="commerce__plan-tag">Marca + crescimento</span></div>
+          <p class="commerce__plan-description">Uma marca conectada em todas as frentes.</p>
+          <p class="commerce__price"><span>R$</span> <strong data-commercial-price="Pro">5.000</strong> <small>/mês</small></p>
+          <a class="btn commerce__cta" href="mailto:admin@mochibrothers.com?subject=Consultoria%20Pro%20%E2%80%94%20Anual" data-commercial-contact="Pro"><span class="btn__label">Conversar sobre o Pro</span><span class="btn__arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 15.8333L15.8333 4.16667M15.8333 15.8333V4.16667H4.16667" stroke-width="1.5" stroke="currentColor"/></svg></span></a>
+          <ul class="commerce__features"><li>Marca e site</li><li>Google Ads e Facebook Ads</li><li>Instagram, Facebook, TikTok e LinkedIn</li><li>Estratégia de crescimento</li></ul>
+          <p class="commerce__plan-note">Para integrar marca, presença digital e mídia.</p>
+        </article>
+        <article class="commerce__plan" aria-label="Plano Plus" data-batch>
+          <div class="commerce__plan-title"><h3>Plus</h3></div>
+          <p class="commerce__plan-description">Tudo do Pro. Mais conexão e pertencimento.</p>
+          <p class="commerce__price"><span>R$</span> <strong data-commercial-price="Plus">7.000</strong> <small>/mês</small></p>
+          <a class="btn commerce__cta" href="mailto:admin@mochibrothers.com?subject=Consultoria%20Plus%20%E2%80%94%20Anual" data-commercial-contact="Plus"><span class="btn__label">Conversar sobre o Plus</span><span class="btn__arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 15.8333L15.8333 4.16667M15.8333 15.8333V4.16667H4.16667" stroke-width="1.5" stroke="currentColor"/></svg></span></a>
+          <ul class="commerce__features"><li>Tudo do plano Pro</li><li>YouTube</li><li>Criação e gestão de comunidade</li><li>Apoio a eventos</li></ul>
+          <p class="commerce__plan-note">Para ampliar a presença e cultivar uma comunidade.</p>
+        </article>
+      </div>
+      <p class="commerce__disclaimer">Prévia comercial: Basic, Pro e Plus são rótulos provisórios. Nomes, prazos e valores sujeitos à conciliação final.</p>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -313,5 +402,7 @@
 
 
   <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/comercial.js"></script>
 </body>
 </html>
+
