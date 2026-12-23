@@ -24,6 +24,7 @@ def head(title, desc):
   <meta name="description" content="{html.escape(desc)}" />
   <link rel="stylesheet" href="/src/style.css" />
   <link rel="stylesheet" href="/src/pages.css" />
+  <link rel="stylesheet" href="/src/mobile.css" />
 </head>'''
 
 def header(variant, bold=False, current='cases'):
@@ -128,6 +129,8 @@ def case_page(c, idx):
     for s in c['sections']:
         single = len(s['layers']) == 1 and s['layers'][0]['t'] == 'img'
         inner = ''.join(layer(l, parallax=single) for l in s['layers'])
+        if s['layers'][0].get('name') == 'criativi-01':  # texto da imagem, legível no celular
+            inner += open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'criativi_mobile_texto.html'), encoding='utf-8').read()
         w = f'width:{U(s["w"])};' if s.get('w') else ''
         bg = f'background:{s["bg"]};' if s.get('bg') else ''
         sections.append(f'<section class="cs-sec" style="{w}{bg}height:{U(s["h"])}">{inner}</section>')

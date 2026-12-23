@@ -10,13 +10,13 @@ manifestacao = f'''    <section class="mp-hero" aria-labelledby="mn-title"><p>03
     </section>
     <section class="c4s" aria-labelledby="c04-t">
       <p class="mp-k">C04 / CANAIS E LANÇAMENTO</p><h2 class="c2-t" id="c04-t">Canais e lançamento.</h2><p class="c4-p">Preparação dos pontos de contato e lançamento da marca.</p>
-      <div class="c4-area" data-c4-area>
+      <div class="c4-scroll" data-c4-scroll><div class="c4-area" data-c4-area>
         <span class="c4-line" data-c4-line aria-hidden="true"></span>
         <p class="c4-tag" data-c4-tag aria-live="polite"><span data-c4-text>Projeto no ar</span></p>
         <div class="c4-row" role="listbox" aria-label="Canais e lançamento, de 01 Publicação a 11 Lançamento" aria-orientation="horizontal">{circ_html}</div>
         <div class="c4-bar"><span class="c4-base"></span><p class="c4-ph is-a" data-ph="0"><span>Atrai</span></p><p class="c4-ph is-b" data-ph="1"><span>Converte</span></p><p class="c4-ph is-c" data-ph="2"><span>Colocar no ar</span></p></div>
         <span class="c4-dot" data-c4-dot aria-hidden="true"><i></i></span>
-      </div>
+      </div></div>
       <p class="c4-tx">Estruturamos o <b>blog e os aplicativos</b>, criamos <b>iscas digitais</b> como e-books, planilhas, aulas, prompts ou agentes de IA, <b>treinamos a equipe</b> para ter autonomia e <b>colocamos o projeto no ar</b> nos canais definidos com o cliente.</p>
     </section>'''
 

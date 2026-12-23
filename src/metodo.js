@@ -135,7 +135,8 @@ function avatar() {
   const sec = $("[data-avatar]");
   if (!sec) return;
   const face = $(".av-face", sec), v = $("[data-avatar-video]", sec);
-  if (still() || !hover) { v.remove(); return; } // imagem frontal parada
+  if (reduced) { v.remove(); return; } // imagem frontal parada
+  if (!hover) $(".av-h", sec).textContent = "Deslize o dedo para girar o avatar";
   const FRONT = 3.75;
   let last = 7.9, goal = FRONT, cur = FRONT, raf = 0, near = false;
   const tick = () => {
@@ -166,7 +167,20 @@ function avatar() {
     }).catch(() => {});
   }, { rootMargin: "1200px" });
   io.observe(sec);
-  sec.addEventListener("pointermove", (e) => {
+  // toque: ao aparecer, o avatar olha para os lados uma vez; depois segue o dedo (a rolagem vertical continua livre)
+  let touched = false;
+  if (!hover) {
+    const hint = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      hint.disconnect();
+      [[1.4, 400], [6.4, 1300], [FRONT, 2500]].forEach(([g, t]) => setTimeout(() => { if (!touched) { goal = g; run(); } }, t));
+    }, { threshold: .7 });
+    hint.observe(face);
+    face.addEventListener("pointerdown", () => { touched = true; });
+    face.addEventListener("pointercancel", () => { goal = FRONT; run(); });
+    face.addEventListener("pointerup", () => { goal = FRONT; run(); });
+  }
+  (hover ? sec : face).addEventListener("pointermove", (e) => {
     const b = sec.getBoundingClientRect(), x = clamp(0, 1, (e.clientX - b.left) / b.width);
     goal = x < .5 ? lerp(0, FRONT, x * 2) : lerp(FRONT, last, (x - .5) * 2);
     run();
@@ -218,13 +232,16 @@ function channels() {
   const area = $("[data-c4-area]");
   if (!area) return;
   const cs = $$("[data-c4]", area), tag = $("[data-c4-tag]", area), txt = $("[data-c4-text]", area), line = $("[data-c4-line]", area), dot = $("[data-c4-dot]", area), bar = $(".c4-bar", area), phs = $$("[data-ph]", area);
-  const row = $(".c4-row", area);
+  const row = $(".c4-row", area), box = $("[data-c4-scroll]");
+  const slide = innerWidth < 768;                          // celular: a faixa desliza e o círculo ativo acompanha
+  const home = slide ? 0 : 10;
+  const cu = () => area.clientWidth / 1326;
   const TXT = (i) => (i === 0 ? "Atrai o público" : i <= 5 ? "Isca digital" : i <= 7 ? "Leva ao contato" : i === 8 ? "Converte" : i === 9 ? "Equipe com autonomia" : "Projeto no ar");
   const PH = (i) => (i <= 5 ? 0 : i <= 8 ? 1 : 2);
   const y = cs.map((c) => gsap.quickTo(c, "y", { duration: .35, ease: "std" })), sc = cs.map((c) => gsap.quickTo($(".c4-c", c), "scale", { duration: .35, ease: "std" }));
-  const cx = (i) => (i * 121.45 + 55.75) * U();
+  const cx = (i) => (i * 121.45 + 55.75) * cu();
   let cur = 10, shown = "Projeto no ar";
-  const width = (s) => { const m = tag.cloneNode(true); m.style.cssText = "position:absolute;visibility:hidden;width:auto;transform:none"; m.firstElementChild.textContent = s; m.firstElementChild.style.opacity = 1; area.appendChild(m); const w = m.firstElementChild.offsetWidth + 50 * U(); m.remove(); return Math.ceil(w); };
+  const width = (s) => { const m = tag.cloneNode(true); m.style.cssText = "position:absolute;visibility:hidden;width:auto;transform:none"; m.firstElementChild.textContent = s; m.firstElementChild.style.opacity = 1; area.appendChild(m); const w = m.firstElementChild.offsetWidth + 50 * cu(); m.remove(); return Math.ceil(w); };
   const label = (i, d) => {
     const s = TXT(i), w = width(s), x = clamp(0, area.clientWidth - w, cx(i) - w / 2);
     gsap.to(tag, { x, width: w, duration: d, ease: "std", overwrite: true });
@@ -236,7 +253,7 @@ function channels() {
   };
   const wave = (f, on) => cs.forEach((_, i) => { // f = posição contínua do cursor em "círculos"
     const d = Math.abs(i - f), L = [14, 7, 3, 0], a = Math.min(2, Math.floor(d)), lift = !on || d >= 3 ? 0 : lerp(L[a], L[a + 1], d - a);
-    if (reduced) return; y[i](-lift * U()); sc[i](on ? 1 + .06 * Math.max(0, 1 - d) : 1);
+    if (reduced) return; y[i](-lift * cu()); sc[i](on ? 1 + .06 * Math.max(0, 1 - d) : 1);
   });
   const active = (i, d = .35) => {
     const was = PH(cur), now = PH(i);
@@ -246,21 +263,25 @@ function channels() {
     dot.classList.toggle("is-dark", now === 0);
     if (was !== now && !reduced) gsap.fromTo(dot, { scale: 1 }, { scale: 1.45, duration: .18, yoyo: true, repeat: 1, ease: "sine.inOut" });
   };
-  const rest = () => { bar.classList.remove("is-live"); wave(0, false); active(10, .5); };
+  const rest = () => { bar.classList.remove("is-live"); wave(0, false); active(home, .5); };
   const enter = () => { bar.classList.add("is-live"); };
-  const at = (e) => { const b = row.getBoundingClientRect(); return clamp(0, 10, ((e.clientX - b.left) / U() - 55.75) / 121.45); };
+  const at = (e) => { const b = row.getBoundingClientRect(); return clamp(0, 10, ((e.clientX - b.left) / cu() - 55.75) / 121.45); };
   if (hover) {
     row.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; enter(); const f = at(e); wave(f, true); const i = Math.round(f); if (i !== cur) active(i); });
     row.addEventListener("pointerleave", () => { if (!row.contains(document.activeElement) || !document.activeElement.matches(":focus-visible")) rest(); });
   }
   cs.forEach((c, i) => {
-    c.addEventListener("click", () => { enter(); wave(i, true); active(i); });
+    c.addEventListener("click", () => { if (slide) { box.scrollTo({ left: (i / 10) * (box.scrollWidth - box.clientWidth), behavior: reduced ? "auto" : "smooth" }); return; } enter(); wave(i, true); active(i); });
     c.addEventListener("focus", () => { if (c.matches(":focus-visible")) { enter(); wave(i, true); active(i); } });
     c.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; const n = e.key === "Home" ? 0 : e.key === "End" ? 10 : d ? clamp(0, 10, i + d) : -1; if (n >= 0) { e.preventDefault(); cs[n].tabIndex = 0; cs[n].focus(); enter(); wave(n, true); active(n); } });
   });
   row.addEventListener("focusout", (e) => { if (!row.contains(e.relatedTarget)) rest(); });
   const init = () => { label(cur, 0); phs.forEach((p, k) => p.classList.toggle("is-on", k === PH(cur))); };
   init(); addEventListener("resize", init);
+  if (slide) {
+    const sync = () => { const f = clamp(0, 10, (box.scrollLeft / Math.max(1, box.scrollWidth - box.clientWidth)) * 10); enter(); wave(f, true); active(Math.round(f)); };
+    box.addEventListener("scroll", sync, { passive: true }); sync();
+  }
 }
 
 /* 5.2 · D02: o cartão sob o cursor cresce e se endireita */
@@ -283,7 +304,7 @@ function month() {
   const pubs = $$("[data-pub]", sec), bars = $$("[data-bar]", sec), on = $("[data-cal-on]", sec), nums = $$("[data-m-num] span", sec);
   const W = $("[data-m-w]", sec), S = $("[data-m-s]", sec), O = $("[data-m-o]", sec), F = $("[data-m-f]", sec), live = $("[data-m-live]", sec), prev = $("[data-m-prev]", sec), next = $("[data-m-next]", sec);
   let cur = 6, front = 0, wait = 0;
-  const ring = () => { const c = pubs[cur], st = getComputedStyle(c); on.style.transform = `translate(${+st.getPropertyValue("--c") * 42 * U()}px, ${+st.getPropertyValue("--r") * 42 * U()}px)`; };
+  const ring = () => { const c = pubs[cur], st = getComputedStyle(c), w = c.offsetWidth; on.style.transform = `translate(${+st.getPropertyValue("--c") * w}px, ${+st.getPropertyValue("--r") * w}px)`; };
   const go = (i, say) => {
     if (i === cur || i < 0 || i >= pubs.length) return;
     const dir = i > cur ? 1 : -1, d = pubs[i].dataset;

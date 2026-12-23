@@ -434,3 +434,4 @@ html { overflow-x: clip; }
 
 html { overflow-x: clip; }
 .duo__b { min-width: 0; }
+@media (min-width: 768px) { .pbar-m, .cs-mtext { display: none; } }

@@ -603,3 +603,5 @@ body:not(.is-loading) .loader { display: none; }
   .stg__art { --u: calc(385 / 403.6 * 100vw / 1470); }
   .stg__i:nth-child(4) .stg__t { font-size: calc(101.1 * var(--u)); line-height: .96; }
 }
+.header__nav .pill--m { display: none; }
+.c4-scroll { display: contents; }

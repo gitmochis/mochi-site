@@ -11,7 +11,7 @@ ETAPAS = [('despertar', 'Despertar'), ('revelacao', 'Revelação'), ('manifestac
 def mtabs(cur):
     return '<nav class="mtabs" aria-label="Etapas do Método Satori">' + ''.join(f'<a class="mtab{" is-on" if k == cur else ""}" href="/metodo/{k}/"{" aria-current=page" if k == cur else ""}>{n}</a>' for k, n in ETAPAS) + '</nav>'
 def page(title, desc, body, key):
-    return f'''{head(title, desc).replace('</head>', '  <link rel="stylesheet" href="/src/metodo.css" />' + chr(10) + '</head>')}
+    return f'''{head(title, desc).replace('  <link rel="stylesheet" href="/src/mobile.css" />', '  <link rel="stylesheet" href="/src/metodo.css" />' + chr(10) + '  <link rel="stylesheet" href="/src/mobile.css" />')}
 <body data-page="{key}">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" data-main>
@@ -156,7 +156,7 @@ revelacao = f'''    <section class="ep-hero is-rev" aria-labelledby="rv-title">
     </section>
     <section class="av" aria-labelledby="b05-t" data-avatar>
       <p class="av-k">B05 / AVATAR</p><p class="av-k2">MOCHI / PERSONA DIGITAL</p>
-      <div class="av-face"><img src="/media/avatar-frontal-hd.webp" alt="Avatar digital da marca, de frente" /><video muted playsinline preload="auto" tabindex="-1" aria-hidden="true" data-avatar-video><source src="/media/avatar-mochi-hd.mp4" type="video/mp4" /><source src="/media/avatar-mochi-hd.webm" type="video/webm" /></video></div>
+      <div class="av-face"><img src="/media/avatar-frontal-hd.webp" alt="Avatar digital da marca, de frente" /><video muted playsinline preload="metadata" tabindex="-1" aria-hidden="true" data-avatar-video><source src="/media/avatar-mochi-hd.mp4" type="video/mp4" /><source src="/media/avatar-mochi-hd.webm" type="video/webm" /></video></div>
       <h2 class="av-t" id="b05-t">Avatar &amp;<br>Expressão</h2><p class="av-p">Uma presença reconhecível<br>para a sua marca.</p>
       <dl class="av-l"><div><dt>Aparência</dt><dd>Visual e estilo</dd></div><div><dt>Personalidade</dt><dd>Traços e atitude</dd></div><div><dt>Voz da marca</dt><dd>Como fala e escreve</dd></div></dl>
       <p class="av-f">Presença</p><p class="av-fp">Função nos conteúdos<br>e pontos de contato.</p>

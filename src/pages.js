@@ -67,6 +67,14 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); }); // voltar pelo histórico
 
+// celular: o cabeçalho sobre a imagem fica claro quando a abertura sai da tela
+function mobileHeader() {
+  const h = $(".pheader--image"), hero = h && h.closest("section");
+  if (!hero) return;
+  const set = () => h.classList.toggle("is-solid", isMobile() && scrollY > hero.offsetHeight - 65);
+  addEventListener("scroll", set, { passive: true }); addEventListener("resize", set); set();
+}
+
 function enter() {
   if (!fromNav) return;
   // DefaultEnter: container opacity 0 → 1 (.3 s power1.inOut) e o menu desce (yPercent 0, "reveal")
@@ -177,7 +185,7 @@ function casesPage() {
     grid.classList.toggle("is-filtered", key !== "todos");
     const n = posters.filter((p) => !p.classList.contains("is-hidden")).length;
     status.textContent = `${n} ${n === 1 ? "case" : "cases"}`;
-    Flip.from(state, { duration: 1, ease: "reveal", absolute: true, scale: false, onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: .6, stagger: .1 }), onLeave: (els) => gsap.to(els, { opacity: 0, duration: .3 }) });
+    Flip.from(state, { duration: 1, ease: "reveal", absolute: !isMobile(), scale: false, onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: .6, stagger: .1 }), onLeave: (els) => gsap.to(els, { opacity: 0, duration: .3 }) });
     ScrollTrigger.refresh();
     lenis.scrollTo(grid, { duration: reduced ? 0 : 1.2, immediate: reduced });
   }
@@ -226,7 +234,7 @@ function casePage() {
   // próximo case: o nome se abre ao entrar na tela
   const nx = $(".cs-next__name");
   if (nx && !reduced) {
-    const split = new SplitText(nx, { type: "chars" });
+    const split = new SplitText(nx, { type: isMobile() ? "words,chars" : "chars" });
     gsap.from(split.chars, { yPercent: () => gsap.utils.random([-120, 120]), opacity: 0, stagger: .02, duration: 1, ease: "reveal", scrollTrigger: { trigger: nx, start: "top 85%", once: true } });
   }
 }
@@ -261,7 +269,7 @@ function metodoPage() {
 
 /* ---------------- boot ---------------- */
 document.fonts.ready.then(() => {
-  enter();
+  enter(); mobileHeader();
   const etapa = ["despertar", "revelacao", "manifestacao", "permanencia"].includes(page);
   if (etapa) metodoPins(); // antes dos outros gatilhos: eles já contam com o espaço dos pins
   if (!reduced) { splitLines(); batch(); parallaxImages(); footer(); }

@@ -58,10 +58,21 @@ export function proposta() {
     $("[data-res-out]").innerHTML = out.length ? out.map((i) => `<div class="pres__r is-on"><span class="pres__c">${i.dataset.srv}</span><span>${$(".psrv__n", i).textContent}</span><span class="pres__i">${$(".psrv__p", i).textContent}</span></div>`).join("") : `<p class="pres__empty">Nenhum item selecionado.</p>`;
   }
 
+  // celular: barra com o plano atual, que leva ao resumo da etapa
+  const bar = Object.assign(document.createElement("button"), { type: "button", className: "pbar-m" });
+  bar.innerHTML = "<span style='margin:0'><b></b><span>Ver resumo e investimento</span></span><i aria-hidden='true'>↓</i>";
+  document.body.appendChild(bar);
+  const sumBox = () => $(".pview.is-on [data-psum]", root);
+  const barText = () => { $("b", bar).textContent = `Plano ${DB.plans[st.plan].n} · ${st.money ? `${price()}/mês` : "Sob consulta"}`; };
+  const barShow = () => { const b = sumBox(), r = b && b.getBoundingClientRect(); bar.classList.toggle("is-on", Boolean(b) && innerWidth < 768 && r.top > innerHeight - 80); };
+  bar.addEventListener("click", () => window.__lenis?.scrollTo(sumBox(), { offset: -65, immediate: reduced }));
+  addEventListener("scroll", barShow, { passive: true }); addEventListener("resize", barShow);
+
   // plano e prazo: todos os resumos (A–D, X e final) mostram a mesma escolha
   const price = () => DB.plans[st.plan].v[TK.indexOf(st.term)];
   let swapT;
   function paint() {
+    barText();
     const p = DB.plans[st.plan], t = DB.terms[st.term];
     $$("[data-sum-plan]").forEach((e) => (e.textContent = `PLANO ${p.n.toUpperCase()} · MENSALIDADE`));
     $$("[data-sum-price]").forEach((e) => { e.textContent = st.money ? price() : "Sob consulta"; e.nextElementSibling.hidden = !st.money; });
@@ -99,7 +110,7 @@ export function proposta() {
       cur?.classList.remove("is-on"); next.classList.add("is-on");
       if (!reduced) gsap.fromTo(next.children, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .06, ease: "reveal" });
     }
-    st.view = v; persist();
+    st.view = v; persist(); requestAnimationFrame(barShow);
     history.replaceState(null, "", `${location.pathname}#${v}`);
     $("[data-prev]").hidden = v === "planos";
     $("[data-pdf-flow]").hidden = v !== "resumo";
