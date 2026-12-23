@@ -605,3 +605,36 @@ body:not(.is-loading) .loader { display: none; }
 }
 .header__nav .pill--m { display: none; }
 .c4-scroll { display: contents; }
+
+/* Home · ajustes do Figma (cartão Pro vermelho, Jornada, Consultoria e medidas dos planos) */
+.plan { background: #f9f9f9; box-shadow: 0 0 0 1px #e3e3e3, 0 3px 12px rgb(0 0 0 / .04); }
+.plan.is-feature { background: linear-gradient(180deg, #f42237, #c4142a); box-shadow: 0 0 0 1px #181713, 0 14px 28px rgb(24 23 19 / .2); }
+.plan__cta { background: transparent; border-color: #bab9b8; }
+.plan.is-feature .plan__cta { background: #fff; border-color: #fff; }
+.plan.is-feature .plan__price { border-color: rgb(255 255 255 / .2); }
+.cons__k { letter-spacing: 0; color: rgb(255 255 255 / .6); opacity: 1; }
+.cons__note { color: rgb(255 255 255 / .48); opacity: 1; }
+.ccard { border-color: rgb(255 255 255 / .22); box-shadow: 0 12px 32px rgb(0 0 0 / .16); }
+.ccard.is-1 { border-color: rgb(255 255 255 / .08); }
+.ccard__t { letter-spacing: -.02em; }
+.stg__t { letter-spacing: -.05em; }
+@media (min-width: 768px) {
+  /* o degradê ocupa sempre os 620 px do cartão, mesmo recolhido */
+  .ccard { background-size: calc(620 * var(--u)) 100% !important; background-repeat: no-repeat; }
+  .stg__n { text-align: right; } .stg__i:nth-child(4) .stg__n { margin-top: calc(35 * var(--u)); text-align: left; width: calc(33 * var(--u)); }
+  .stg__i:nth-child(4) .stg__a { gap: 0; } .stg__i:nth-child(4) .stg__t { margin-left: 0; }
+  .stg__btn { left: calc(1235 * var(--u)); top: calc(1255 * var(--u)); }
+  .cons__link { width: calc(220 * var(--u)); gap: 0; justify-content: space-between; }
+  .plans { padding-bottom: calc(108 * var(--u)); }
+  .plans__t { line-height: 1.1; } .plans__p { margin-top: calc(21 * var(--u)); }
+  .ptabs { display: flex; width: fit-content; margin: calc(38 * var(--u)) auto 0; padding: calc(4 * var(--u)); }
+  .ptab, .ptabs__ind { width: calc(141.3 * var(--u)); height: calc(38 * var(--u)); } .ptabs__ind { top: calc(4 * var(--u)); border-radius: calc(5 * var(--u)); }
+  .plans__cond { margin-top: calc(12 * var(--u)); line-height: 1.45; } .plans__grid { margin-top: calc(38 * var(--u)); gap: calc(24 * var(--u)); }
+  .plan { min-height: calc(650 * var(--u)); padding: calc(29 * var(--u)); border-radius: calc(10 * var(--u)); }
+  .plan__k { line-height: 1.45; } .plan__t { line-height: 1.45; }
+  .plan__d { height: calc(64 * var(--u)); line-height: 1.45; } .plan__price { height: calc(61 * var(--u)); padding-bottom: 0; }
+  .plan__list { min-height: calc(137 * var(--u)); margin-top: calc(11 * var(--u)); }
+  .plan__note { margin-top: calc(16 * var(--u)) !important; padding-top: 0; height: calc(56 * var(--u)); line-height: 1.45; }
+  .plan__cta { margin-top: calc(16 * var(--u)); border-radius: calc(5 * var(--u)); }
+}
+.plan.is-feature:hover .plan__cta { background: #ecebe6; border-color: #ecebe6; }
