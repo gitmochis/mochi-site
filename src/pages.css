@@ -36,7 +36,7 @@ body:not(.is-loading) { background: var(--paper); }
 .pill.is-current { pointer-events: none; }
 
 /* ---------- 03 / Cases · grade escalonada ---------- */
-.cgrid { position: relative; height: calc(2220 * var(--u)); background: var(--paper); overflow: clip; transition: height 1s var(--ease-reveal); }
+.cgrid { position: relative; height: calc(1994 * var(--u)); background: var(--paper); overflow: clip; transition: height 1s var(--ease-reveal); }
 .cgrid.is-filtered { height: calc(1123 * var(--u)); }
 .cgrid__title { position: absolute; left: calc(25.52 * var(--u)); top: calc(40.83 * var(--u)); width: calc(74 * var(--u)); height: calc(663.542 * var(--u)); display: flex; align-items: center; justify-content: center; }
 .cgrid__title span { display: block; transform: rotate(-90deg); white-space: nowrap; font-size: calc(73.5 * var(--u)); line-height: 1; letter-spacing: calc(-2.94 * var(--u)); color: var(--ink); }

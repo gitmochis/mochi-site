@@ -521,7 +521,8 @@ body:not(.is-loading) .loader { display: none; }
 .plan__note { margin-top: auto !important; padding-top: calc(24 * var(--u)); font-size: calc(11.5 * var(--u)); line-height: 1.4; opacity: .52; }
 .plan.is-feature .plan__note { opacity: .65; }
 .plan__cta { display: flex; justify-content: space-between; align-items: center; margin-top: calc(28 * var(--u)); padding: 0 calc(18 * var(--u)); height: calc(48 * var(--u)); border: 1px solid rgb(24 23 19 / .35); border-radius: calc(4 * var(--u)); background: #fff; color: #181713; font-size: calc(13 * var(--u)); transition: background .25s ease; }
-.plan__cta:hover { background: #ecebe6; }
+.plan { cursor: pointer; } .plan__cta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* o cartão inteiro leva à proposta */
+.plan:hover .plan__cta { background: #ecebe6; }
 
 /* Etapas do Método */
 .stg { position: relative; height: calc(1323 * var(--u)); background: var(--paper); overflow: clip; }

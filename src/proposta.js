@@ -18,6 +18,9 @@ export function proposta() {
   const DB = JSON.parse($("[data-planos]").textContent), TK = Object.keys(DB.terms);
   let st = Object.assign({ sel: [], fields: {}, money: true, view: "planos", plan: "pro", term: "anual" }, store.get());
   if (st.v !== 2) { st.sel = []; st.v = 2; } // os códigos do catálogo antigo têm outro significado
+  // vindo dos planos da Home: /proposta/?plano=basic&prazo=anual
+  const q = new URLSearchParams(location.search);
+  if (DB.plans[q.get("plano")]) { st.plan = q.get("plano"); st.view = "planos"; if (DB.terms[q.get("prazo")]) st.term = q.get("prazo"); }
   if (!DB.plans[st.plan]) st.plan = "pro";
   if (!DB.terms[st.term]) st.term = "anual";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -97,7 +100,7 @@ export function proposta() {
       if (!reduced) gsap.fromTo(next.children, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, stagger: .06, ease: "reveal" });
     }
     st.view = v; persist();
-    history.replaceState(null, "", `#${v}`);
+    history.replaceState(null, "", `${location.pathname}#${v}`);
     $("[data-prev]").hidden = v === "planos";
     $("[data-pdf-flow]").hidden = v !== "resumo";
     $("[data-next] .pill__t").textContent = v === "resumo" ? "SALVAR PROPOSTA" : v === "x" ? "VER RESUMO →" : "PRÓXIMO →";

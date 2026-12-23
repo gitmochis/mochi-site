@@ -241,6 +241,7 @@ function plansTabs() {
     tabs.forEach((t, k) => { const on = k === i; t.classList.toggle("is-on", on); t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
     if (focus) tabs[i].focus();
     place();
+    $$("[data-plan-link]", sec).forEach((l) => { l.href = `/proposta/?plano=${l.dataset.planLink}&prazo=${["anual", "6m", "livre"][i]}`; });
     const swap = () => { prices.forEach((p) => { p.textContent = p.dataset.prices.split("|")[i]; p.classList.remove("is-swap"); }); cond.textContent = tabs[i].dataset.cond; cond.style.opacity = ""; };
     if (reduced) return swap();
     prices.forEach((p) => p.classList.add("is-swap")); cond.style.opacity = "0";
@@ -401,7 +402,7 @@ function bleedSlider() {
   const clients = $("[data-clients]", wrap);
   const activeNr = $("[data-slide-active]", wrap);
   const cta = $("[data-slider-cta]", wrap);
-  const destinations = ["/cases/azevedo-beauty/", "/cases/koyfer/", "/cases/turbo-tintas/", "/cases/criativi-concept/"];
+  const destinations = ["/cases/azevedo-beauty/", "/cases/koyfer/", "/cases/criativi-concept/"];
   let current = 0, z = 2, timer = null, changing = false, allow = false, running = false;
   let inTl = gsap.timeline(), outTl = gsap.timeline();
 
@@ -460,7 +461,7 @@ function bleedSlider() {
     animateOut(prev); animateIn(next);
     // troca suave de ~400 ms: foto, nome, informações e link mudam juntos; os controles não se movem
     inTl.timeScale(3); outTl.timeScale(3);
-    gsap.to(clients, { yPercent: -i * 25, duration: .4, ease: "slow-out" });
+    gsap.to(clients, { yPercent: (-i * 100) / slides.length, duration: .4, ease: "slow-out" });
   }
   const nextSlide = () => { if (allow && !changing) change((current + 1) % slides.length); };
   function resetTimer() { clearInterval(timer); if (running) timer = setInterval(nextSlide, 4000); }
@@ -475,6 +476,9 @@ function bleedSlider() {
   cta.addEventListener("mouseleave", () => { allow = running; });
   // arrastar / swipe: limiar de 25 px (também sobre o link do slide no mobile; um toque continua sendo clique)
   let sx = null, swiped = false;
+  // sem isto o navegador "pega" a foto ou o link ao arrastar com o mouse e o carrossel trava
+  wrap.addEventListener("dragstart", (e) => { e.preventDefault(); });
+  addEventListener("pointercancel", () => { sx = null; });
   wrap.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) { sx = e.clientX; swiped = false; } });
   addEventListener("pointerup", (e) => {
     if (sx === null) return;

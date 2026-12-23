@@ -85,7 +85,7 @@ CASES = [
     ],
   ),
   dict(
-    slug='azevedo-beauty', name='AZEVEDO BEAUTY', no='03', category='VAREJO', filter='varejo',
+    slug='azevedo-beauty', no_next=True, name='AZEVEDO BEAUTY', no='03', category='VAREJO', filter='varejo',
     tag=['Cuidado de', 'alto padrão.'],
     hero=dict(bg='#1c1c1a', layers=[img('azevedo-hero', 'e1b217dd-049a-4ec9-bee9-f2bbb70a6d95', -422, -45, 1892, 1051)],
       label=(29.6, 250.1), title=dict(x=17.35, y=292.98, size=105, lh=.95, ls=-4.2, w=488.979, lines=['Cuidado de alto padrão.'], diff=True)),
@@ -110,7 +110,8 @@ CASES = [
       ('22', 'b03481bf-8d60-4e50-8e29-694193e7733b', 815.646), ('23', '0cd2ff17-c38f-4436-bdb7-7a28844a79d6', 815.646)]],
   ),
   dict(
-    slug='turbo-tintas', name='TURBO TINTAS', no_next=True, no='04', category='CONSTRUÇÃO CIVIL', filter='construcao',
+    slug='turbo-tintas', name='TURBO TINTAS', no_next=True, hidden=True,  # fora do site a pedido (página guardada, sem links)
+    no='04', category='CONSTRUÇÃO CIVIL', filter='construcao',
     tag=['Toda conquista', 'merece uma cor.'],
     hero=dict(bg='#1c1c1a', layers=[
         img('turbo-hero-v2', '28065927-0bc5-4c97-b656-4901e51bae1c', -56, 0, 1956, 1101),
