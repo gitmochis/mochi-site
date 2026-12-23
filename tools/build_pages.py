@@ -92,10 +92,10 @@ def poster(c, i):
       </a>'''
 
 def cases_index():
-    posters = '\n      '.join(poster(c, i) for i, c in enumerate(CASES) if not c.get('hidden'))
+    posters = '\n      '.join(poster(c, i) for i, c in enumerate(CASES))
     pills = ''.join(f'<button class="pill pill--paper fpill{" is-active" if k == "todos" else ""}" type="button" data-filter-btn="{k}" aria-pressed="{"true" if k == "todos" else "false"}"><span class="pill__t">{l}</span></button>' for k, l in FILTERS)
     slots = ';'.join(f'{x},{y},{w},{h}' for x, y, w, h in GRID_SLOTS)
-    return f'''{head('Cases · Mochi Brothers', 'A prova: os cases da Mochi Brothers — Koyfer, Criativi Concept e Azevedo Beauty.')}
+    return f'''{head('Cases · Mochi Brothers', 'A prova: os cases da Mochi Brothers — Koyfer, Criativi Concept, Azevedo Beauty e Turbo Tintas.')}
 <body data-page="cases">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" data-main>

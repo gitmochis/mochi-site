@@ -113,16 +113,17 @@ inst = f'''    <section class="mhero" data-mhero>
       <p class="ly mko__k" style="{pos(42.88, 35.73)}" data-batch>PERSONA</p>
       <h3 class="ly mko__name" style="{pos(40.83, 597.19)}" data-split-lines>KOYFER</h3>
       <p class="ly mko__p" style="{pos(775.83, 602.29, 643.125)}" data-split-descr>Koyfer transforma técnica em autoridade e barbeiros em empresários. Uma marca de atitude, precisão e visão para quem quer liderar o próprio futuro.</p>
-      <p class="ly mabs__k" style="{pos(40.83, 816.67)}" data-batch>01 / 03</p>
-      {btn('Ver os 3 cases', '/cases/', 1194.38, 799.82)}
+      <p class="ly mabs__k" style="{pos(40.83, 816.67)}" data-batch>01 / 04</p>
+      {btn('Ver os 4 cases', '/cases/', 1194.38, 799.82)}
     </section>
 
-    <section class="mabs mmarcas" style="height:{u(620)}" aria-label="Marcas Mochi">
+    <section class="mabs mmarcas" style="height:{u(673.75)}" aria-label="Marcas Mochi">
       <a class="ly ly-img is-parallax" href="/cases/azevedo-beauty/" style="{pos(0, 0, 719.688, f'height:{u(449.167)}')}"><img src="/media/poster-azevedo-beauty.webp" alt="Azevedo Beauty" loading="lazy" /></a>
-      <a class="ly ly-img is-parallax" href="/cases/criativi-concept/" style="{pos(750.31, 0, 719.688, f'height:{u(449.167)}')}"><img src="/media/poster-criativi-concept.webp" alt="Criativi Concept" loading="lazy" /></a>
+      <a class="ly ly-img is-parallax" href="/cases/turbo-tintas/" style="{pos(750.31, 0, 719.688, f'height:{u(449.167)}')}"><img src="/media/poster-turbo-tintas.webp" alt="Turbo Tintas" loading="lazy" /></a>
       <a class="ly mmar__n" href="/cases/azevedo-beauty/" style="{pos(30.63, 474.69)}" data-split-lines>AZEVEDO BEAUTY</a>
-      <a class="ly mmar__n" href="/cases/criativi-concept/" style="{pos(780.94, 474.69)}" data-split-lines>CRIATIVI CONCEPT</a>
-      <p class="ly mabs__k c-muted" style="{pos(780.94, 562)}" data-batch>BRANDING · ESTRATÉGIA · IDENTIDADE</p>
+      <a class="ly mmar__n" href="/cases/turbo-tintas/" style="{pos(780.94, 474.69)}" data-split-lines>TURBO TINTAS</a>
+      <a class="ly mmar__n is-lg" href="/cases/criativi-concept/" style="{pos(30.63, 571.67)}" data-split-lines>CRIATIVI CONCEPT</a>
+      <p class="ly mabs__k c-muted" style="{pos(974.9, 617.6)}" data-batch>BRANDING · ESTRATÉGIA · IDENTIDADE</p>
     </section>
 
     {duo('Notas sobre percepção, posicionamento e domínio de mercado.', 'O QUE APRENDEMOS CONSTRUINDO REFERÊNCIAS, REGISTRADO DIRETO AO PONTO. OS PRIMEIROS ESTÃO A CAMINHO.', 82.5, -3.3)}
