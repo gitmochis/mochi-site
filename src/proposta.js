@@ -6,7 +6,6 @@ import { propostaPDF } from "./proposta-pdf.js";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = "mb-proposta";
-const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/ /g, " ");
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
@@ -16,7 +15,11 @@ export function proposta() {
   const root = $("[data-proposta]");
   const order = ["planos", "a", "b", "c", "d", "x", "resumo"];
   const live = $("[data-live]");
-  let st = Object.assign({ sel: [], fields: {}, money: true, view: "planos", plan: null }, store.get());
+  const DB = JSON.parse($("[data-planos]").textContent), TK = Object.keys(DB.terms);
+  let st = Object.assign({ sel: [], fields: {}, money: true, view: "planos", plan: "pro", term: "anual" }, store.get());
+  if (st.v !== 2) { st.sel = []; st.v = 2; } // os códigos do catálogo antigo têm outro significado
+  if (!DB.plans[st.plan]) st.plan = "pro";
+  if (!DB.terms[st.term]) st.term = "anual";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dirty = () => $$("[data-sum-state]").forEach((p) => (p.innerHTML = "Rascunho não salvo<br>Alterações não publicadas"));
   const persist = () => store.set({ ...st, saved: undefined });
@@ -44,26 +47,46 @@ export function proposta() {
     const seen = new Set();
     return items.filter((it) => it.classList.contains("is-on") && !seen.has(it.dataset.srv) && seen.add(it.dataset.srv));
   }
+  // resumo final: itens escolhidos ficam marcados; os que estão fora dos planos entram na lista própria
   function totals() {
-    const ch = chosen();
-    const sum = (k) => ch.filter((i) => i.dataset.kind === k).reduce((a, i) => a + (+i.dataset.val || 0), 0);
-    const req = ch.filter((i) => i.classList.contains("is-req")).length;
-    const extra = ch.length - req;
-    const tbd = ch.some((i) => i.dataset.val === "");
-    $$("[data-sum-count]").forEach((e) => (e.textContent = `${req} itens essenciais${extra ? ` + ${extra} escolhido${extra > 1 ? "s" : ""}` : ""}`));
-    $$("[data-sum-u]").forEach((e) => (e.textContent = brl(sum("u"))));
-    $$("[data-sum-m]").forEach((e) => (e.textContent = brl(sum("m"))));
-    $$("[data-sum-x]").forEach((e) => (e.textContent = `Avulsos · ${brl(sum("x"))}${tbd ? " + a definir" : ""}`));
-    // 08 resumo por modalidade
-    ["u", "m", "x"].forEach((k) => {
-      const box = $(`[data-res="${k}"]`);
-      const list = ch.filter((i) => i.dataset.kind === k);
-      box.innerHTML = list.length ? list.map((i) => {
-        const p = $(".psrv__p", i).textContent;
-        return `<div class="pres__r"><span class="psrv__c">${i.dataset.srv}</span><span class="psrv__n">${$(".psrv__n", i).textContent}</span><span class="psrv__p">${p}${k === "m" && !/mês/.test(p) ? "" : ""}</span><span class="psrv__i">✓</span></div>`;
-      }).join("") : `<p class="pres__empty">Nenhum item selecionado.</p>`;
-    });
+    const ch = chosen(), codes = ch.map((i) => i.dataset.srv);
+    $$("[data-res-srv]").forEach((r) => r.classList.toggle("is-on", codes.includes(r.dataset.resSrv)));
+    const out = ch.filter((i) => "out" in i.dataset);
+    $("[data-res-out]").innerHTML = out.length ? out.map((i) => `<div class="pres__r is-on"><span class="pres__c">${i.dataset.srv}</span><span>${$(".psrv__n", i).textContent}</span><span class="pres__i">${$(".psrv__p", i).textContent}</span></div>`).join("") : `<p class="pres__empty">Nenhum item selecionado.</p>`;
   }
+
+  // plano e prazo: todos os resumos (A–D, X e final) mostram a mesma escolha
+  const price = () => DB.plans[st.plan].v[TK.indexOf(st.term)];
+  let swapT;
+  function paint() {
+    const p = DB.plans[st.plan], t = DB.terms[st.term];
+    $$("[data-sum-plan]").forEach((e) => (e.textContent = `PLANO ${p.n.toUpperCase()} · MENSALIDADE`));
+    $$("[data-sum-price]").forEach((e) => { e.textContent = st.money ? price() : "Sob consulta"; e.nextElementSibling.hidden = !st.money; });
+    $$("[data-sum-cond], [data-plan-cond]").forEach((e) => (e.textContent = t.c));
+    $$("[data-sum-phrase]").forEach((e) => (e.innerHTML = p.f));
+    $$("[data-sum-items]").forEach((e) => (e.innerHTML = p.i.map((x) => `<li>${x}</li>`).join("")));
+    $$("[data-plan-price]").forEach((e) => (e.textContent = st.money ? `${DB.plans[e.dataset.planPrice].v[TK.indexOf(st.term)]}/mês` : "Sob consulta"));
+  }
+  function choose(k, v, say = true) {
+    if (st[k] === v && say) return;
+    st[k] = v; persist();
+    $$(`[data-${k}-opt]`).forEach((b) => { const on = b.dataset[`${k}Opt`] === v; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    $$(".pplan").forEach((p) => p.classList.toggle("is-on", p.dataset.plan === st.plan));
+    clearTimeout(swapT);
+    const boxes = $$("[data-sum-swap]");
+    if (!say || reduced) { boxes.forEach((b) => b.classList.remove("is-swap")); paint(); }
+    else { boxes.forEach((b) => b.classList.add("is-swap")); swapT = setTimeout(() => { paint(); boxes.forEach((b) => b.classList.remove("is-swap")); }, 100); }
+    if (say) { dirty(); live.textContent = `Plano ${DB.plans[st.plan].n}, ${DB.terms[st.term].n}: ${price()} por mês.`; }
+  }
+  ["plan", "term"].forEach((k) => $$(`[data-${k}-opt]`).forEach((b) => {
+    b.addEventListener("click", () => choose(k, b.dataset[`${k}Opt`]));
+    b.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const all = [...b.parentElement.children], n = all[(all.indexOf(b) + d + all.length) % all.length];
+      choose(k, n.dataset[`${k}Opt`]); n.focus();
+    });
+  }));
+  choose("plan", st.plan, false); choose("term", st.term, false);
 
   // navegação entre etapas
   function go(v, focus = true) {
@@ -83,16 +106,13 @@ export function proposta() {
   $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
   $("[data-prev]").addEventListener("click", () => go(order[order.indexOf(st.view) - 1]));
   $("[data-next]").addEventListener("click", () => st.view === "resumo" ? save() : go(order[order.indexOf(st.view) + 1]));
-  $$("[data-choose]").forEach((b) => b.addEventListener("click", () => {
-    st.plan = b.dataset.choose; $$(".pplan").forEach((p) => p.classList.toggle("is-on", p.dataset.plan === st.plan)); go("a");
-  }));
-  if (st.plan) $$(".pplan").forEach((p) => p.classList.toggle("is-on", p.dataset.plan === st.plan));
+  $$("[data-choose]").forEach((b) => b.addEventListener("click", () => { choose("plan", b.dataset.choose); go("a"); }));
 
   // mostrar / ocultar investimento (09 · Valores ocultos)
   const tg = $("[data-toggle-money]");
   const money = () => {
     tg.setAttribute("aria-pressed", String(st.money)); $("span", tg).textContent = st.money ? "◉" : "◯";
-    $$("[data-money]").forEach((e) => { e.dataset.orig ??= e.textContent; e.textContent = st.money ? e.dataset.orig : "Sob consulta"; });
+    paint();
   };
   tg.addEventListener("click", () => { st.money = !st.money; persist(); money(); });
   money();
@@ -128,14 +148,13 @@ export function proposta() {
 
   // PDF da proposta (08 · resumo)
   $$("[data-pdf]").forEach((b) => b.addEventListener("click", async () => {
-    const ch = chosen();
-    const pick = (k) => ch.filter((i) => i.dataset.kind === k).map((i) => ({
-      code: i.dataset.srv, name: $(".psrv__n", i).textContent, price: $(".psrv__p", i).textContent, desc: $(".psrv__d p", i)?.textContent || "" }));
-    const t = (sel) => $(`.pview.is-on ${sel}`)?.textContent || $(sel).textContent;
+    const line = (r) => ({ code: r.querySelector(".pres__c").textContent, name: r.children[1].textContent, inc: r.querySelector(".pres__i").textContent, on: r.classList.contains("is-on") });
+    const stages = $$("[data-res-stage]").map((g) => ({ title: $("h2", g).textContent, sub: $("p", g).textContent, items: $$(".pres__r", g).map(line) }));
+    const p = DB.plans[st.plan], t = DB.terms[st.term];
     b.setAttribute("aria-busy", "true");
     try {
-      await propostaPDF({ fields: st.fields, plan: st.plan, groups: { u: pick("u"), m: pick("m"), x: pick("x") },
-        totals: { u: t("[data-sum-u]"), m: t("[data-sum-m]"), x: t("[data-sum-x]").replace(/^Avulsos · /, ""), count: t("[data-sum-count]") } });
+      await propostaPDF({ fields: st.fields, stages, out: $$("[data-res-out] .pres__r").map(line), intro: $(".pres__in").textContent, note: $(".pres__note").textContent,
+        plan: { name: p.n, term: t.n, cond: t.c, price: st.money ? `${price()}/mês` : "Sob consulta", phrase: p.f.replace(/<br>/g, " "), items: p.i } });
       live.textContent = "PDF da proposta gerado.";
     } catch (e) { console.error(e); open("falha"); }
     b.removeAttribute("aria-busy");

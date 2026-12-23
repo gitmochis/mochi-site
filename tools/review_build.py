@@ -32,7 +32,7 @@ s = open(os.path.join(D, 'index.html'), encoding='utf-8').read()
 head = re.search(r'<head>(.*?)</head>', s, re.S).group(1)
 body = re.search(r'<body[^>]*>(.*)</body>', s, re.S).group(1)
 head = re.sub(r'<meta charset[^>]*>\s*|<meta name="viewport"[^>]*>\s*|<title>.*?</title>', '', head)
-open(os.path.join(D, 'page.html'), 'w', encoding='utf-8').write('<title>Mochi Brothers Site</title>\n' + head + '\n<script>document.body.classList.add("is-loading")</script>\n' + body)
+open(os.path.join(D, 'page.html'), 'w', encoding='utf-8').write('<title>Mochi Brothers Site</title>\n<meta name="claude:search" content="Site institucional da Mochi Brothers em português: abertura animada, cases, planos, as quatro etapas do método (Despertar, Revelação, Manifestação, Permanência) e uma proposta configurável por plano e prazo.">\n' + head + '\n<script>document.body.classList.add("is-loading")</script>\n' + body)
 
 files = sorted(os.path.relpath(p, D) for p in glob.glob(os.path.join(D, '**', '*'), recursive=True) if os.path.isfile(p) and not p.endswith('page.html'))
 json.dump(files, open(os.path.join(D, '..', 'tools', 'review_files.json'), 'w'), indent=0)

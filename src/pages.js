@@ -8,6 +8,8 @@ import { SplitText } from "gsap/SplitText";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { proposta, contato } from "./proposta.js";
+import { etapas } from "./etapas.js";
+import { metodoPins, metodoAnims } from "./metodo.js";
 
 gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText, Flip);
 CustomEase.create("main", "0.44, 0.01, 0, 1");
@@ -260,11 +262,14 @@ function metodoPage() {
 /* ---------------- boot ---------------- */
 document.fonts.ready.then(() => {
   enter();
+  const etapa = ["despertar", "revelacao", "manifestacao", "permanencia"].includes(page);
+  if (etapa) metodoPins(); // antes dos outros gatilhos: eles já contam com o espaço dos pins
   if (!reduced) { splitLines(); batch(); parallaxImages(); footer(); }
   if (page === "cases") casesPage();
   if (page === "case") casePage();
   if (page === "metodo" || page === "satori") metodoPage();
   if (page === "proposta") proposta();
   if (page === "contato") contato();
+  if (etapa) { etapas(); metodoAnims(); }
   ScrollTrigger.refresh();
 });

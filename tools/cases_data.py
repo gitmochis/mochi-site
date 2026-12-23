@@ -122,7 +122,7 @@ CASES = [
       dict(h=G, layers=[img('turbo-abertura', '51884441-6eac-4124-853e-908314a4f5e7', -6, 37.458, 1476, 830)]),
     ],
     gallery_gap=-54,
-    gallery=[('turbo-v4-capa', 'local', 801), ('turbo-identidade', 'svg', 914.833, 1626.794)] + [(f'turbo-v3-{n}', 'local', h) for n, h in [
+    gallery=[('turbo-identidade-v2', 'svg', 828, 1470)] + [(f'turbo-v3-{n}', 'local', h) for n, h in [
       ('15', 832), ('09', 826.875), ('07', 826), ('16', 826.875), ('10', 826.875), ('11', 846.271), ('12', 826.875), ('17', 826.875)]],
   ),
 ]

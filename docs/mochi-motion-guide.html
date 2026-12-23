@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mochi Motion Guide</title>
+<meta name="description" content="Guia completo de motion do site Mochi Brothers: cada seção, gatilho, duração, curva e código GSAP, para reproduzir no Lovable." />
+<style>
+:root{--ink:#1c1c1a;--paper:#f1f1f1;--muted:#73736e;--brand:#804038;--line:#d8d7d2;--sand:#b4ad9b;--code:#141413;--codefg:#ecebe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Montserrat,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--brand)}
+header.top{background:var(--ink);color:#fff;padding:56px 24px 48px}
+header.top .k{font-size:12px;letter-spacing:.08em;opacity:.7;margin:0 0 18px}
+header.top h1{margin:0;font-weight:500;font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-.04em}
+header.top p{max-width:760px;margin:22px 0 0;opacity:.85}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav.toc .wrap{display:flex;gap:8px;padding-top:12px;padding-bottom:12px}
+nav.toc a{display:inline-block;padding:4px 10px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{font-weight:500;font-size:clamp(28px,4vw,48px);letter-spacing:-.03em;line-height:1.05;margin:0 0 8px}
+h3{font-weight:600;font-size:18px;margin:32px 0 8px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.lead{color:#3a3a37;max-width:820px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+td code,p code,li code{background:#e6e5e0;padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);color:var(--codefg);padding:18px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+.card b{display:block;margin-bottom:4px}
+.curve{width:100%;height:90px;background:#fafaf8;border-radius:6px}
+.demo{position:relative;height:120px;border-radius:10px;background:var(--ink);overflow:hidden;margin:12px 0;display:flex;align-items:center;justify-content:center}
+.demo .mask{overflow:hidden;display:block}
+.demo .ln{display:block;color:#fff;font-size:42px;font-weight:500;letter-spacing:-.04em;line-height:1.05}
+.demo button{position:absolute;right:10px;bottom:10px;font:inherit;font-size:12px;border:1px solid #fff;background:none;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}
+.note{border-left:3px solid var(--brand);padding:6px 14px;background:#fff;margin:16px 0}
+footer{padding:48px 0;color:var(--muted);font-size:13px}
+@media (max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="k">MOCHI BROTHERS / MOTION SYSTEM</p>
+  <h1>Guia de motion<br>do site.</h1>
+  <p>Como cada seção se move: gatilho, duração, curva, valores e o código GSAP exato usado no site construído aqui. Feito para o Lovable reproduzir o comportamento mesmo com o layout novo do Figma: o motion é descrito por <b>tipo de seção</b>, não por coordenadas.</p>
+</div></header>
+
+<nav class="toc" aria-label="Seções"><div class="wrap">
+  <a href="#base">Base</a><a href="#curvas">Curvas</a><a href="#padroes">Padrões</a><a href="#loader">Loader</a><a href="#hero">Abertura</a><a href="#intro">Introdução</a><a href="#slider">Cases destaque</a><a href="#lista">Lista</a><a href="#metodo">Método</a><a href="#manifesto">Manifesto</a><a href="#footer">Rodapé</a><a href="#cases">Página Cases</a><a href="#case">Página Case</a><a href="#paginas">Método / Proposta</a><a href="#transicoes">Transições</a><a href="#hover">Hover</a><a href="#a11y">Acessibilidade</a><a href="#prompt">Prompt Lovable</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="base">
+  <span class="tag">00 · FUNDAÇÃO</span>
+  <h2>Stack e configuração</h2>
+  <p class="lead">Todo o motion vem de <b>GSAP 3.13</b> (ScrollTrigger, SplitText, Flip, CustomEase) com rolagem suave <b>Lenis 1.3</b>. A referência de movimento é o site wearebulletproof.com; os valores abaixo foram medidos nele.</p>
+  <table>
+    <tr><th>Item</th><th>Valor</th></tr>
+    <tr><td>Pacotes</td><td><code>gsap@3.13</code> (plugins já inclusos e gratuitos), <code>lenis@1.3</code></td></tr>
+    <tr><td>Unidade de layout</td><td>Desktop: <code>--u: calc(100vw / 1470)</code> (frame Figma de 1470). Mobile (&lt; 768px): <code>--m: calc(100vw / 390)</code>.</td></tr>
+    <tr><td>Lenis</td><td><code>duration: 1</code>, <code>easing: t =&gt; t === 1 ? 1 : 1 - 2^(-10t)</code>, ligado ao ticker do GSAP, <code>lagSmoothing(0)</code></td></tr>
+    <tr><td>Breakpoint</td><td>767 px (mobile ≤ 767)</td></tr>
+  </table>
+<pre>import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { CustomEase } from "gsap/CustomEase";
+import { Flip } from "gsap/Flip";
+import Lenis from "lenis";
+
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip);
+CustomEase.create("main",     "0.44, 0.01, 0, 1");
+CustomEase.create("reveal",   "0.53, 0.02, 0, 0.99");
+CustomEase.create("slow-out", "0.19, 1, 0.22, 1");
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lenis = new Lenis({ duration: 1, easing: t =&gt; (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)), smoothWheel: !reduced });
+lenis.on("scroll", ScrollTrigger.update);
+gsap.ticker.add(t =&gt; lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+history.scrollRestoration = "manual";
+if (reduced) gsap.globalTimeline.timeScale(40); // tudo termina quase instantâneo</pre>
+</section>
+
+<section id="curvas">
+  <span class="tag">01 · CURVAS</span>
+  <h2>As 4 curvas do sistema</h2>
+  <div class="grid">
+    <div class="card"><b>main</b><code>cubic-bezier(.44,.01,0,1)</code><svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C44 99 0 0 100 0" fill="none" stroke="#804038" stroke-width="2"/></svg>Loader, janelas e movimentos estruturais.</div>
+    <div class="card"><b>reveal</b><code>cubic-bezier(.53,.02,0,.99)</code><svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C53 98 0 1 100 0" fill="none" stroke="#804038" stroke-width="2"/></svg>Títulos subindo da máscara, menu, transições de página.</div>
+    <div class="card"><b>slow-out</b><code>cubic-bezier(.19,1,.22,1)</code><svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C19 0 22 0 100 0" fill="none" stroke="#804038" stroke-width="2"/></svg>Imagens assentando, slider, aberturas por clip-path.</div>
+    <div class="card"><b>ease-expo (CSS)</b><code>cubic-bezier(.16,1,.3,1)</code><svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C16 0 30 0 100 0" fill="none" stroke="#804038" stroke-width="2"/></svg>Hover de botões e pills (transition CSS).</div>
+  </div>
+</section>
+
+<section id="padroes">
+  <span class="tag">02 · PADRÕES REUTILIZÁVEIS</span>
+  <h2>Os 5 movimentos que se repetem em tudo</h2>
+  <p class="lead">Quase todo o site é combinação destes 5 padrões. No layout novo do Figma, aplique o padrão pelo <b>papel do elemento</b> (título grande, parágrafo, detalhe, imagem).</p>
+  <table>
+    <tr><th>Padrão</th><th>Onde usar</th><th>Animação</th><th>Gatilho</th></tr>
+    <tr><td><b>A · Title split-lines</b><br><code>data-split-lines</code></td><td>Títulos grandes</td><td>Linhas (SplitText com máscara) <code>yPercent 110 → 0</code>, stagger .1, 1.2 s, <code>reveal</code></td><td>topo do elemento a 80% da tela, uma vez</td></tr>
+    <tr><td><b>B · Descr lines</b><br><code>data-split-descr</code></td><td>Parágrafos</td><td>Linhas <code>opacity 0 → 1</code> + <code>yPercent 20 → 0</code>, stagger .3 (mobile .15), 1.2 s (mobile .6), <code>power2.inOut</code></td><td>top 80%; reinicia ao voltar acima de “top bottom”</td></tr>
+    <tr><td><b>C · Batch</b><br><code>data-batch</code></td><td>Rótulos, botões, metadados</td><td><code>opacity 0 → 1</code>, .6 s, <code>power1</code></td><td>top 85%; volta a 0 ao sair por baixo</td></tr>
+    <tr><td><b>D · Parallax image</b></td><td>Imagens de conteúdo e galerias</td><td><code>yPercent -10 → 0</code> com <code>scale 1.1</code>, origem topo, <code>scrub: 1</code></td><td>“top bottom” → “bottom top”</td></tr>
+    <tr><td><b>E · Clip open</b></td><td>Imagem em destaque</td><td><code>clip-path: inset(50%) → inset(0%)</code>, 1 s, <code>slow-out</code></td><td>junto com o título da seção</td></tr>
+  </table>
+  <div class="demo" id="demoA"><span class="mask"><span class="ln">TITLE SPLIT-LINES</span></span><button type="button" data-replay="A">rever</button></div>
+<pre>// A · títulos
+document.querySelectorAll("[data-split-lines]").forEach(el =&gt; {
+  const s = new SplitText(el, { type: "lines", linesClass: "sl-line", mask: "lines" });
+  gsap.set(s.lines, { yPercent: 110 });
+  ScrollTrigger.create({ trigger: el, start: "top 80%", once: true,
+    onEnter: () =&gt; gsap.to(s.lines, { yPercent: 0, stagger: .1, duration: 1.2, ease: "reveal" }) });
+});
+// B · parágrafos
+document.querySelectorAll("[data-split-descr]").forEach(el =&gt; {
+  const s = new SplitText(el, { type: "lines" });
+  const m = innerWidth &lt; 768;
+  const tl = gsap.timeline({ paused: true, defaults: { duration: m ? .6 : 1.2, ease: "power2.inOut", stagger: m ? .15 : .3 } })
+    .fromTo(s.lines, { opacity: 0, yPercent: 20 }, { opacity: 1, yPercent: 0 });
+  ScrollTrigger.create({ trigger: el, start: "top 80%", onEnter: () =&gt; tl.play() });
+  ScrollTrigger.create({ trigger: el, start: "top bottom", onLeaveBack: () =&gt; tl.time(0).pause() });
+});
+// C · detalhes
+document.querySelectorAll("[data-batch]").forEach(el =&gt; {
+  gsap.set(el, { opacity: 0 });
+  ScrollTrigger.create({ trigger: el, start: "top 85%", onEnter: () =&gt; gsap.to(el, { opacity: 1, duration: .6, ease: "power1" }) });
+  ScrollTrigger.create({ trigger: el, start: "top bottom", onLeaveBack: () =&gt; gsap.set(el, { opacity: 0 }) });
+});
+// D · imagens (o img fica dentro de um wrapper com overflow: hidden)
+document.querySelectorAll("[data-parallax] img").forEach(img =&gt; {
+  gsap.fromTo(img, { yPercent: -10, scale: 1.1, transformOrigin: "top center" },
+    { yPercent: 0, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 1 } });
+});</pre>
+  <p>Fonte das linhas: dividir só depois de <code>document.fonts.ready</code>, para quebrar como no layout final.</p>
+</section>
+
+<section id="loader">
+  <span class="tag">HOME · 01</span>
+  <h2>Loader (cases + MOCHI. BROTHERS)</h2>
+  <p class="lead">Roda <b>em toda visita</b> à Home. Uma janela central mostra as fotos dos 4 cases em sequência enquanto cresce; MOCHI. e BROTHERS se separam; a janela abre para o hero em tela cheia.</p>
+  <table>
+    <tr><th>Tempo</th><th>O que acontece</th><th>Valores</th></tr>
+    <tr><td>0,25 s</td><td>“MOCHI.” sobe e “BROTHERS” desce</td><td>desktop <code>yPercent -100 / +100</code>, .6 s, <code>main</code>. Mobile: <code>-120 / +60</code> e também <code>xPercent +100 / -100</code>, .4 s</td></tr>
+    <tr><td>0,25 → 3,0 s</td><td>Janela cresce em 4 passos; a cada passo troca a foto (Azevedo → Koyfer → Turbo → Criativi)</td><td>passos de .7 s, <code>main</code>. Larguras <code>28 / 30.8 / 51.1 / 58.8 vh</code>; alturas <code>20.3 / 30.8 / 39.2 / 53.2 vh</code> (mobile usa vw e alturas 20.3/30.8/63/84)</td></tr>
+    <tr><td>3,74 s</td><td>Hero aparece pela janela e abre até a tela cheia</td><td><code>clip-path: inset(Y X) → inset(0 0)</code>, 1.3 s, <code>reveal</code> (Y/X = folga da última janela)</td></tr>
+    <tr><td>3,84 s</td><td>Linhas do título entram de lado</td><td><code>xPercent ±105 → 0</code>, 1.3 s, <code>reveal</code> (linhas 1–2 vêm da esquerda, 3–4 da direita)</td></tr>
+    <tr><td>3,84 s</td><td>Header desce; gradiente inferior cresce</td><td>nav <code>y: -(altura+12) → 0</code>, 1 s, <code>reveal</code>; gradiente <code>scaleY 0 → 1</code></td></tr>
+  </table>
+  <p><code>?noloader</code> pula a animação; <code>?simpleloader</code> mostra a entrada curta (hero abre de baixo: <code>inset(100% 0 0 0) → inset(0)</code>, 1.3 s, <code>reveal</code>).</p>
+</section>
+
+<section id="hero">
+  <span class="tag">HOME · 02</span>
+  <h2>Abertura (hero) — parallax e loop</h2>
+  <h3>Parallax na rolagem (desktop)</h3>
+  <table>
+    <tr><th>Elemento</th><th>Movimento</th></tr>
+    <tr><td>Foto</td><td><code>y 0 → 40vh</code></td></tr>
+    <tr><td>“A REFERÊNCIA”</td><td><code>x 0 → 15vw</code></td></tr>
+    <tr><td>“NÃO COMPETE.”</td><td><code>x 0 → 4vw</code></td></tr>
+    <tr><td>“ELA É”</td><td><code>x 0 → -8vw</code></td></tr>
+    <tr><td>“A MEDIDA.”</td><td><code>x 0 → -5vw</code></td></tr>
+  </table>
+  <p>Gatilho: hero de “top top” a “bottom top”, <code>scrub: true</code>, <code>ease: none</code>. Linhas com <code>mix-blend-mode: difference</code> e opacidade .72.</p>
+  <h3>Loop contínuo da abertura</h3>
+  <p>4,5 s depois da entrada, o título sai (<code>xPercent ∓40</code> + <code>autoAlpha 0</code>, .9 s, <code>power2.in</code>, stagger .08), pausa .35 s, volta com o movimento da entrada (<code>xPercent ±105 → 0</code>, <code>autoAlpha .72</code>, 1.3 s, <code>reveal</code>, stagger .1) e repete a cada 4,5 s. A foto faz <code>scale 1 → 1.06</code> em 9 s, <code>sine.inOut</code>, vai e volta. Tudo pausa fora da tela.</p>
+<pre>const dir = l =&gt; (l.dataset.reveal === "left" ? 1 : -1);
+const loop = gsap.timeline({ repeat: -1, delay: 4.5, repeatDelay: 4.5 })
+  .to(lines, { xPercent: (i, l) =&gt; -dir(l) * 40, autoAlpha: 0, duration: .9, ease: "power2.in", stagger: .08 })
+  .set(lines, { xPercent: (i, l) =&gt; dir(l) * 105 })
+  .to(lines, { xPercent: 0, autoAlpha: .72, duration: 1.3, ease: "reveal", stagger: .1 }, "+=.35");
+const breathe = gsap.fromTo(heroImg, { scale: 1 }, { scale: 1.06, duration: 9, ease: "sine.inOut", repeat: -1, yoyo: true });
+ScrollTrigger.create({ trigger: hero, start: "top bottom", end: "bottom top",
+  onToggle: s =&gt; { loop.paused(!s.isActive); breathe.paused(!s.isActive); } });</pre>
+</section>
+
+<section id="intro">
+  <span class="tag">HOME · 03</span>
+  <h2>Introdução (“A arte de construir o natural”)</h2>
+  <ul>
+    <li>Título: 3 linhas em máscara, <code>yPercent 120 → 0</code>, stagger .1, .8 s, <code>power4.out</code>.</li>
+    <li>Imagem (komainu): padrão E, <code>inset(50%) → inset(0%)</code>, 1 s, <code>slow-out</code>, ao mesmo tempo.</li>
+    <li>Gatilho: seção a “top 45%”; reseta ao voltar acima de “top 80%”.</li>
+    <li>Parágrafos: padrão B. Frase pequena e botão: padrão C.</li>
+  </ul>
+</section>
+
+<section id="slider">
+  <span class="tag">HOME · 04</span>
+  <h2>Cases em destaque (slider em tela cheia)</h2>
+  <ul>
+    <li><b>Autoplay</b> a cada 4 s, começa quando a seção entra a “top 70%” (uma vez). Pontos clicáveis; arrastar/swipe troca.</li>
+    <li><b>Entrada do slide novo</b>: <code>clip-path inset(0 0 0 100%) → inset(0)</code> (abre da direita), 1.2 s, <code>slow-out</code>; a imagem de dentro <code>xPercent 20 → 0</code> junto.</li>
+    <li><b>Saída do anterior</b>: imagem <code>xPercent 0 → -25</code>, 1.2 s, <code>slow-out</code>.</li>
+    <li><b>Letras do nome do case</b>: cada letra começa espalhada <code>±21vw</code> (mobile <code>±35vw</code>; primeira sempre à esquerda, última à direita, as do meio sorteadas) e junta em <code>x 0</code>, .8 s, <code>slow-out</code>, .45 s depois do início da entrada.</li>
+    <li><b>Tags/descrição</b>: <code>yPercent 25 → 0</code> + <code>autoAlpha</code>, .5 s, stagger .1 de trás para frente, aos .65 s.</li>
+    <li>Ao entrar num case pelo slider, o símbolo do pôster fica oculto (só a imagem).</li>
+  </ul>
+</section>
+
+<section id="lista">
+  <span class="tag">HOME · 05</span>
+  <h2>Lista de trabalhos (linhas numeradas)</h2>
+  <ul>
+    <li>Cada linha deriva lateralmente com a rolagem, <code>±5%</code> (alternando o sentido), <code>scrub</code>.</li>
+    <li>A linha que cruza <b>48% da altura da tela</b> fica ativa (as outras perdem opacidade); um pôster acompanha o cursor no desktop.</li>
+    <li>Hover: a lista ganha <code>.has-hover</code> e a linha sob o mouse <code>.is-hover</code> (destaca uma, apaga as outras).</li>
+  </ul>
+</section>
+
+<section id="metodo">
+  <span class="tag">HOME · 06</span>
+  <h2>Método Satori (carrossel de cards)</h2>
+  <ul>
+    <li>Título “PERCEPÇÃO. POSICIONAMENTO. DOMÍNIO.”: padrão A.</li>
+    <li>Cards: <code>opacity 0 → 1</code>, stagger .1, .6 s, <code>power1</code>, quando o carrossel chega a “top 85%”; voltam a 0 ao sair por baixo.</li>
+    <li>Carrossel arrastável com inércia (pointer drag + roda/teclas), passo = largura do card + 20 px. Clique só vale se o arraste for menor que 6 px.</li>
+    <li>Hover no card: símbolo/imagem <code>scale 1.05</code>.</li>
+    <li>Cards e o botão “Conheça o método” levam para <code>/metodo/satori/</code>.</li>
+  </ul>
+</section>
+
+<section id="manifesto">
+  <span class="tag">HOME · 07</span>
+  <h2>Manifesto</h2>
+  <ul>
+    <li>Linhas grandes do manifesto: padrão A, uma linha por vez conforme entram (desktop e mobile têm quebras próprias).</li>
+    <li>Imagem do manifesto: padrão D (parallax com scale 1.1).</li>
+  </ul>
+</section>
+
+<section id="footer">
+  <span class="tag">TODAS AS PÁGINAS</span>
+  <h2>Rodapé (MOCHI ⟷ BROTHERS)</h2>
+  <ul>
+    <li>Desktop: o conteúdo do rodapé sobe por baixo da página, <code>y -25vw → 0</code>, de “top bottom” a “bottom bottom”, <code>scrub</code>.</li>
+    <li>Letreiros gigantes se aproximam: MOCHI <code>xPercent 51 → 0</code>, BROTHERS <code>xPercent -50 → 0</code> (timeline de 5 s, <code>power1.out</code>), frase “Empresas disputam, referências dominam.” <code>yPercent 100 → 0</code> + fade a partir de 1 s. Tudo em <code>scrub</code> de “top 70%” a “bottom bottom”.</li>
+  </ul>
+<pre>gsap.fromTo("[data-footer-inner]", { y: "-25vw" }, { y: 0, ease: "none",
+  scrollTrigger: { trigger: footer, start: "top bottom", end: "bottom bottom", scrub: true } });
+const tl = gsap.timeline()
+  .fromTo("[data-f-left]",  { xPercent: 51 },  { xPercent: 0, duration: 5, ease: "power1.out" }, 0)
+  .fromTo("[data-f-right]", { xPercent: -50 }, { xPercent: 0, duration: 5, ease: "power1.out" }, 0)
+  .fromTo("[data-f-tag]", { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 3, ease: "power1.out" }, 1);
+ScrollTrigger.create({ trigger: footer, start: "top 70%", end: "bottom bottom", scrub: true, animation: tl });</pre>
+</section>
+
+<section id="cases">
+  <span class="tag">/CASES</span>
+  <h2>Página de cases (grade + filtros)</h2>
+  <ul>
+    <li><b>Entrada (WorkLoader)</b>: pôsteres entram em sequência <b>só quando se chega por navegação interna</b> (flag <code>sessionStorage "mb-nav"</code>); no acesso direto a página já aparece pronta.</li>
+    <li><b>ScrollDelays</b>: cada pôster atrasa em relação à rolagem, deslocamento <code>clamp(-250, 250, velocidade × 1.1)</code>, voltando ao lugar 150 ms depois de parar.</li>
+    <li><b>Título do filtro</b>: espaçamento extra por letra <code>[0,0,.24,0,0,.1,.32,0,.22,.26,0] em</code> que se fecha ao entrar.</li>
+    <li><b>Filtros</b> (Todos / Persona / Construção Civil / Varejo): troca com <b>GSAP Flip</b> — os pôsteres viajam para as novas posições; os que saem somem.</li>
+    <li><b>Pôster → case</b>: ao clicar, pôsteres de índice ímpar saem <code>xPercent -200</code> e pares <code>+150</code> em .75 s; o título sai <code>x: -(posição direita)</code>; o resto some em .4 s; então navega.</li>
+  </ul>
+</section>
+
+<section id="case">
+  <span class="tag">/CASES/&lt;SLUG&gt;</span>
+  <h2>Página de case</h2>
+  <ul>
+    <li>Hero: imagem <code>scale 1.1 → 1</code>, 1.6 s, <code>slow-out</code>; rótulo <code>yPercent 110 → 0</code> + fade, 1 s, <code>reveal</code>, atraso .2; título em linhas <code>yPercent 110 → 0</code>, stagger .1, 1.2 s, <code>reveal</code>, atraso .3.</li>
+    <li>Parallax do hero: imagem <code>y 0 → 30vh</code> enquanto o hero sai, <code>scrub</code>.</li>
+    <li>Contexto: texto padrão B; metadados (Projeto, Cliente, Materiais) padrão C.</li>
+    <li>Galeria: cada imagem padrão D. A Turbo Tintas usa sobreposição de <code>-54px</code> (em unidades --u) entre imagens.</li>
+    <li>Próximo case (quando existe): letras do nome entram de <code>yPercent ±120</code> aleatório + fade, stagger .02, 1 s, <code>reveal</code>.</li>
+  </ul>
+</section>
+
+<section id="paginas">
+  <span class="tag">/METODO · /METODO/SATORI · /PROPOSTA · /CONTATO</span>
+  <h2>Páginas de conteúdo</h2>
+  <ul>
+    <li><b>Abertura</b> (institucional e Satori): linhas do título <code>yPercent 110 → 0</code>, stagger .1, 1.2 s, <code>reveal</code>, atraso .3; rótulos fade + subida; foto <code>scale 1.1 → 1</code> e parallax <code>y 30vh</code>. “SATORI.” em Nanum Myeongjo com gradiente <code>#392a25 → #b86b53</code>.</li>
+    <li><b>Linhas título | texto</b>: título padrão A, texto padrão B.</li>
+    <li><b>Jornada (7 estágios)</b>: <code>opacity 0 → 1</code> + <code>yPercent 30 → 0</code>, stagger .08, 1 s, <code>reveal</code>, a “top 70%”.</li>
+    <li><b>“KO” gigante (Koyfer)</b>: deriva <code>xPercent -8 → 4</code> com a rolagem, <code>scrub: 1</code>.</li>
+    <li><b>Proposta</b>: troca de etapa (Planos → A → B → C → D → X → Resumo) faz os blocos da nova etapa entrarem com <code>opacity 0 → 1</code> + <code>y 30 → 0</code>, .8 s, stagger .06, <code>reveal</code>. Ícone “+” gira 90° no hover. Diálogos abrem com <code>translateY(30px) → 0</code> + fade, .6 s, ease-expo.</li>
+  </ul>
+</section>
+
+<section id="transicoes">
+  <span class="tag">NAVEGAÇÃO</span>
+  <h2>Transições entre páginas</h2>
+  <table>
+    <tr><th>Momento</th><th>Animação</th></tr>
+    <tr><td>Saída (DefaultLeave)</td><td>Itens do menu <code>yPercent 0 → -300</code>, <code>reveal</code>; conteúdo some <code>opacity → 0</code>, .3 s, <code>power1.inOut</code>; grava <code>sessionStorage "mb-nav" = 1</code> e navega.</td></tr>
+    <tr><td>Entrada (DefaultEnter)</td><td>Só se veio de navegação interna: conteúdo <code>opacity 0 → 1</code>, .3 s, <code>power1.inOut</code>; menu <code>yPercent -300 → 0</code>, 1 s, <code>reveal</code>, atraso .1.</td></tr>
+  </table>
+  <p>Links com <code>#</code>, <code>target="_blank"</code> ou de outro domínio não passam pela transição. Âncoras rolam com <code>lenis.scrollTo</code>.</p>
+</section>
+
+<section id="hover">
+  <span class="tag">MICROINTERAÇÕES</span>
+  <h2>Hover de botões e pills</h2>
+  <ul>
+    <li>Botão = rótulo + caixa da seta (bordas de 1px, raio 4px). No hover, um preenchimento escuro desliza por baixo (<code>::after</code> de <code>translate</code> fora → 0) e o texto vira claro; a seta se desloca. Curva <code>cubic-bezier(.16,1,.3,1)</code>, ~.55 s.</li>
+    <li>Pills do menu: mesma lógica de preenchimento com ease-expo.</li>
+    <li>Só em dispositivos com hover real (<code>@media (hover:hover)</code>).</li>
+  </ul>
+</section>
+
+<section id="a11y">
+  <span class="tag">ACESSIBILIDADE</span>
+  <h2>Redução de movimento</h2>
+  <ul>
+    <li><code>prefers-reduced-motion: reduce</code>: loader não aparece, Lenis sem rolagem suave, autoplay do slider e loop da abertura desligados, <code>gsap.globalTimeline.timeScale(40)</code> para o resto terminar na hora.</li>
+    <li>Conteúdo sempre legível sem JS (estados finais no CSS; o JS é quem esconde antes de animar).</li>
+    <li>Slides inativos com <code>inert</code> e <code>aria-hidden</code>.</li>
+  </ul>
+</section>
+
+<section id="novas">
+  <span class="tag">ATUALIZAÇÃO · LAYOUT NOVO DO FIGMA</span>
+  <h2>Interações das dobras novas</h2>
+  <p class="lead">Implementadas e testadas no site (desktop, celular e teclado). Substituem o carrossel de cases com troca automática e a lista de trabalhos, que saíram da Home.</p>
+  <table>
+    <tr><th>Dobra</th><th>Comportamento</th></tr>
+    <tr><td>Home · Abertura</td><td>Copy nova; loader completo em toda visita; título em loop (sai ∓40% e volta ±105% → 0, 1.3 s <code>reveal</code>, a cada 4,5 s); foto “respira” <code>scale 1 → 1.06</code> em 9 s.</td></tr>
+    <tr><td>Home · Cases em destaque</td><td>Sem reprodução automática. Indicadores, setas do teclado e deslize no celular. Troca em ~400 ms (foto, nome, informações e link juntos); controles fixos.</td></tr>
+    <tr><td>Home · Consultoria</td><td>Marca, Site, Redes sociais, Anúncios e Comunidade começam fechados. Hover/foco abre a descrição (grid-rows 0fr → 1fr, 250 ms), destaca o título e gira a seta 180°; um aberto por vez; sair do item fecha. No toque: abre e fecha pelo toque.</td></tr>
+    <tr><td>Home · Planos</td><td>Abas Anual / 6 meses / Sem fidelidade: indicador desliza (transform, 200 ms); preços e texto da condição trocam por dissolução de 200 ms. Anual 3.000/5.000/7.000 · 6 meses 3.500/5.500/7.500 · Sem fidelidade 4.000/6.000/8.000. Cards com altura fixa.</td></tr>
+    <tr><td>Home · Etapas do Método</td><td>Hover/foco troca a arte central por dissolução de 200 ms e destaca título e número (demais em <code>#d9d9d7</code>); a lista não se move. Clique: Despertar → <code>/metodo/despertar/</code>, Revelação → <code>/metodo/revelacao/</code>. No toque, o 1º toque seleciona e mantém a arte; o 2º navega.</td></tr>
+    <tr><td>Despertar · Painel</td><td>Abas Diagnóstico / Arquitetura dos dados / Agente da marca, dissolução de 200 ms, setas do teclado.</td></tr>
+    <tr><td>Revelação · B01</td><td>Cinco pilares clicáveis (começa em Propósito): cartão destacado, painel inferior troca título e descrição por dissolução de 200 ms; altura do painel fixada no maior conteúdo (sem saltos). Gráfico circular e degradê fixos.</td></tr>
+    <tr><td>Revelação · B02</td><td>Pilha de 3 moodboards (frente 100%, meio 93,6% −35px, fundo 87,3% −70px; 450 ms <code>power3.out</code>). Roda do mouse/trackpad sobre a área: uma intenção = um moodboard (limiar 40px, trava durante a troca, fim do gesto após 220 ms sem eventos); sem repetição infinita; no primeiro/último a rolagem segue para a página. Botões, deslize horizontal e setas do teclado.</td></tr>
+    <tr><td>Revelação · B03</td><td>Abas Identidade verbal / visual (200 ms); faixa de aplicações arrastável com setas do teclado.</td></tr>
+    <tr><td>Navegação</td><td>“Explorar a estratégia” rola até o B01; “Voltar à jornada” e “Ver todas as etapas” → Home; “Voltar ao Despertar” → Despertar.</td></tr>
+  </table>
+  <p>Redução de movimento: todas essas trocas viram imediatas (transições desligadas).</p>
+</section>
+
+<section id="metodo-v2">
+  <h2>Páginas do método e Proposta (dezembro de 2026)</h2>
+  <p>Curva padrão: <code>cubic-bezier(.22, 1, .36, 1)</code>. Código em <code>src/metodo.js</code>, <code>src/metodo.css</code> e <code>src/proposta.js</code>. Com movimento reduzido, os pins e os ciclos contínuos são desligados.</p>
+  <table><tbody><tr><td><b>Despertar · esfera</b></td><td>scale 1 → 1.05 em ciclo de 4 s; brilho 25% → 50%; hover até 1.08</td></tr><tr><td><b>B01 · Marca</b></td><td>scale 1 → 1.04 em 4 s; luz com 300 ms de atraso (70% → 100%); traços acendem de cima para baixo; escolha de pilar: pulso de 1.07 em 400 ms</td></tr><tr><td><b>B03 · galeria</b></td><td>arrastar com encaixe; aba e imagem sincronizadas; linha da aba em 300 ms</td></tr><tr><td><b>B04 · Branding Book</b></td><td>fixado por 2,4 alturas de tela; frente sobe e perde opacidade, próxima entra por baixo; reversível</td></tr><tr><td><b>B05 · Avatar</b></td><td>posição horizontal do cursor → quadro do vídeo (0 s esquerda, 3,75 s frente, 7,9 s direita); suavização de 0.16 por quadro</td></tr><tr><td><b>B06 · Founder</b></td><td>só o retrato vai a 106,5% em 250 ms</td></tr><tr><td><b>C02 · Site e plataforma</b></td><td>fixado por 1,3 altura de tela; site sobe e sai, plataforma cresce até ficar inteira</td></tr><tr><td><b>C04 · Canais</b></td><td>onda −14/−7/−3 px; ativo 1.06; etiqueta, linha e ponto em 350 ms; volta ao 11 em 500 ms</td></tr><tr><td><b>D01 · Arco</b></td><td>perspective 2400; 0/360/590 px e 0/32/60°; 70vh por troca; encaixe em 300 ms</td></tr><tr><td><b>D02 · Canais sociais</b></td><td>ativo 1.08 e 0°, vizinhos 0.96; 450 ms na entrada, 400 ms na volta</td></tr><tr><td><b>Mês a mês</b></td><td>círculo desliza em 300 ms; número dissolve com 16 px em 250 ms; anéis 12 s, ciclo 16 s</td></tr><tr><td><b>Proposta · resumo</b></td><td>plano e prazo trocam juntos em 200 ms; altura e botão fixos</td></tr></tbody></table>
+</section>
+<section id="prompt">
+  <span class="tag">PARA O LOVABLE</span>
+  <h2>Prompt pronto</h2>
+  <p class="lead">Cole no Lovable junto com este arquivo:</p>
+<pre>Use o arquivo "mochi-motion-guide.html" como especificação de motion do site Mochi Brothers.
+O layout novo vem do Figma; o motion deve seguir este guia por TIPO de seção:
+- Instale gsap (ScrollTrigger, SplitText, Flip, CustomEase) e lenis. Configure as curvas main, reveal e slow-out e o Lenis exatamente como na seção "Base".
+- Crie um hook/utilitário que aplique os padrões A (títulos), B (parágrafos), C (detalhes), D (imagens com parallax) e E (clip open) por atributo (data-split-lines, data-split-descr, data-batch, data-parallax) e use em todas as seções.
+- Home: loader com as fotos dos 4 cases + MOCHI./BROTHERS, abertura com parallax e loop, introdução, slider de cases em destaque, lista de trabalhos, carrossel do Método, manifesto e rodapé com os letreiros, todos com os tempos e curvas do guia.
+- Páginas internas: transições DefaultLeave/DefaultEnter, grade de cases com Flip nos filtros e transição pôster→case, página de case, Método, Satori e Proposta.
+- Respeite prefers-reduced-motion como descrito em "Acessibilidade".
+Não mude textos nem cores; só aplique o motion ao layout atual.</pre>
+</section>
+
+</main>
+<footer><div class="wrap">Mochi Brothers · guia de motion gerado a partir do código do site (src/main.js, src/pages.js, src/proposta.js).</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+  if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ease = function(t){ // aproximação de "reveal" (0.53,0.02,0,0.99)
+    return 1 - Math.pow(1 - t, 4);
+  };
+  function playA(){ gsap.fromTo("#demoA .ln", { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: ease }); }
+  document.querySelectorAll("[data-replay]").forEach(function(b){ b.addEventListener("click", playA); });
+  playA();
+})();
+</script>
+</body>
+</html>

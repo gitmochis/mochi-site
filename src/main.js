@@ -120,6 +120,7 @@ const navHide = (i, el) => -(el.getBoundingClientRect().bottom + 12);
 gsap.set(navItems, { y: navHide });
 const heroTitle = $(".hero__title");
 gsap.set("[data-hero-grad]", { scaleY: 0 });
+gsap.set("[data-hero-tag]", { autoAlpha: 0 });
 
 function finishLoad() {
   document.body.classList.remove("is-loading");
@@ -154,7 +155,7 @@ function fullLoader() {
   W.forEach((w, i) => {
     tl.to(loaderWin, {
       width: `${w}${unit}`, height: `${H[i]}${unit}`, delay: y + .2, duration: h, ease: "main",
-      onStart: () => loaderImgs.forEach((im, k) => im.classList.toggle("is-on", k === i)),
+      onStart: () => loaderImgs.forEach((im, k) => im.classList.toggle("is-on", k === Math.min(i, loaderImgs.length - 1))),
     }, i * h);
   });
   tl.set([heroMedia, heroTitle], { autoAlpha: 1 }, OPEN)
@@ -162,6 +163,7 @@ function fullLoader() {
     .to(lines, { xPercent: 0, duration: 1.3, ease: "reveal" }, "<0.1")
     .to(navItems, { y: 0, duration: 1, ease: "reveal" }, "<")
     .to("[data-hero-grad]", { scaleY: 1, duration: 1, ease: "reveal" }, "<")
+    .to("[data-hero-tag]", { autoAlpha: 1, duration: .6, ease: "power1" }, "<0.4")
     .set(".loader", { autoAlpha: 0 })
     .set(heroTitle, { clearProps: "clipPath" });
 }
@@ -172,21 +174,144 @@ function simpleLoader() {
     .fromTo([heroMedia, heroTitle], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "reveal", onStart: () => document.body.classList.remove("is-loading") }, .6)
     .to(lines, { xPercent: 0, duration: 1.3, ease: "reveal" }, "<0.1")
     .to(navItems, { y: 0, duration: 1, ease: "reveal" }, "<")
-    .to("[data-hero-grad]", { scaleY: 1, duration: 1, ease: "reveal" }, "<");
+    .to("[data-hero-grad]", { scaleY: 1, duration: 1, ease: "reveal" }, "<")
+    .to("[data-hero-tag]", { autoAlpha: 1, duration: .6, ease: "power1" }, "<0.4");
 }
 
 
+
+/* ================= 07 CONSULTORIA · ATRAIR, CONECTAR, CONVERTER ================= */
+// O cartão sob o cursor/foco abre (620); os outros recolhem para 210. Largura total constante; ao sair, mantém o último.
+function consCards() {
+  const cards = $$("[data-ccard]");
+  if (!cards.length) return;
+  const place = (open) => {
+    let x = 0;
+    cards.forEach((c, i) => {
+      const isOpen = i === open, last = i === cards.length - 1;
+      const w = isOpen ? 620 : last ? 210 : 230; // 20 px por baixo do vizinho
+      c.style.left = `calc(${x} * var(--u))`; c.style.width = `calc(${w} * var(--u))`;
+      c.classList.toggle("is-open", isOpen); c.setAttribute("aria-expanded", String(isOpen));
+      x += isOpen ? 620 : 210;
+    });
+  };
+  const hover = matchMedia("(hover: hover)").matches;
+  cards.forEach((c, i) => {
+    if (hover) c.addEventListener("mouseenter", () => place(i));
+    c.addEventListener("focus", () => { if (c.matches(":focus-visible")) place(i); });
+    c.addEventListener("click", () => place(i));
+  });
+  place(2);
+}
+
+/* ================= 07 CONSULTORIA · ESCOPO COM EXPANSÃO ================= */
+// Um item aberto por vez. Mouse/foco abrem; sair do conjunto do item fecha. No toque, abre e fecha pelo toque.
+function consultoria() {
+  const items = $$("[data-acc-item]");
+  if (!items.length) return;
+  const set = (it, open) => { it.classList.toggle("is-open", open); $(".acc__head", it).setAttribute("aria-expanded", String(open)); };
+  const openOnly = (it) => items.forEach((o) => set(o, o === it));
+  const hover = matchMedia("(hover: hover)").matches;
+  items.forEach((it) => {
+    const head = $(".acc__head", it);
+    if (hover) {
+      it.addEventListener("mouseenter", () => openOnly(it));
+      it.addEventListener("mouseleave", () => { if (!it.contains(document.activeElement)) set(it, false); });
+    }
+    // foco abre só quando vem do teclado (no toque, o próprio toque abre/fecha)
+    head.addEventListener("focus", () => { if (head.matches(":focus-visible")) openOnly(it); });
+    it.addEventListener("focusout", (e) => { if (!it.contains(e.relatedTarget)) set(it, false); });
+    head.addEventListener("click", (e) => {
+      if (hover && e.detail > 0) return; // no desktop o mouse já abriu; o clique não fecha sob o cursor
+      it.classList.contains("is-open") ? set(it, false) : openOnly(it);
+    });
+  });
+}
+
+/* ================= 08 PLANOS · CONDIÇÕES CONTRATUAIS ================= */
+function plansTabs() {
+  const sec = $("[data-plans]");
+  if (!sec) return;
+  const tabs = $$("[data-ptab]", sec), ind = $("[data-ptab-ind]", sec), cond = $("[data-cond-text]", sec), prices = $$("[data-price]", sec);
+  let cur = 0;
+  const place = () => { const t = tabs[cur]; ind.style.transform = `translateX(${t.offsetLeft}px)`; ind.style.width = `${t.offsetWidth}px`; };
+  function select(i, focus) {
+    if (i === cur) return;
+    cur = i;
+    tabs.forEach((t, k) => { const on = k === i; t.classList.toggle("is-on", on); t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    if (focus) tabs[i].focus();
+    place();
+    const swap = () => { prices.forEach((p) => { p.textContent = p.dataset.prices.split("|")[i]; p.classList.remove("is-swap"); }); cond.textContent = tabs[i].dataset.cond; cond.style.opacity = ""; };
+    if (reduced) return swap();
+    prices.forEach((p) => p.classList.add("is-swap")); cond.style.opacity = "0";
+    setTimeout(swap, 200);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(i));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") select((cur + 1) % tabs.length, true);
+      if (e.key === "ArrowLeft") select((cur - 1 + tabs.length) % tabs.length, true);
+    });
+  });
+  place(); addEventListener("resize", place);
+}
+
+/* ================= 09 ETAPAS DO MÉTODO SATORI ================= */
+// Hover/foco: mostra a arte da etapa (dissolução de 200 ms) e destaca título e número; a lista não se move.
+// Clique navega para a página da etapa (só as que existem). No toque, o primeiro toque seleciona e mantém a arte.
+function stages() {
+  const sec = $("[data-stages]");
+  if (!sec) return;
+  const links = $$("[data-stage]", sec), arts = $$("[data-stage-art]", sec);
+  const hover = matchMedia("(hover: hover)").matches;
+  let cur = 0;
+  const show = (i) => {
+    cur = i;
+    links.forEach((l, k) => l.parentElement.classList.toggle("is-on", k === i));
+    arts.forEach((a, k) => a.classList.toggle("is-on", k === i));
+  };
+  links.forEach((l, i) => {
+    l.addEventListener("mouseenter", () => show(i));
+    l.addEventListener("focus", () => show(i));
+    l.addEventListener("click", (e) => {
+      // toque: o primeiro toque só seleciona a etapa (a arte fica visível); o segundo navega
+      if (!hover && cur !== i) { e.preventDefault(); show(i); }
+    });
+  });
+}
+
+/* ================= 01 HERO · LOOP DA ABERTURA ================= */
+// Depois da entrada, o título sai e volta a entrar em ciclo (mesmo movimento lateral da entrada, curva "reveal"),
+// e a foto respira devagar. Pausa fora da tela e com redução de movimento.
+function heroLoop() {
+  if (reduced) return;
+  const dir = (l) => (l.dataset.reveal === "left" ? 1 : -1);
+  const tl = gsap.timeline({ repeat: -1, delay: 4.5, repeatDelay: 4.5 })
+    .to(lines, { xPercent: (i, l) => -dir(l) * 40, autoAlpha: 0, duration: .9, ease: "power2.in", stagger: .08 })
+    .set(lines, { xPercent: (i, l) => dir(l) * 105 })
+    .to(lines, { xPercent: 0, autoAlpha: .72, duration: 1.3, ease: "reveal", stagger: .1 }, "+=.35");
+  const breathe = gsap.fromTo($("img", heroMedia), { scale: 1 }, { scale: 1.06, duration: 9, ease: "sine.inOut", repeat: -1, yoyo: true });
+  ScrollTrigger.create({
+    trigger: hero, start: "top bottom", end: "bottom top",
+    onToggle: (s) => { tl.paused(!s.isActive); breathe.paused(!s.isActive); },
+  });
+}
 
 /* ================= ROLAGEM ================= */
 function initScroll() {
   if (scrollInited) return; scrollInited = true;
   heroParallax();
+  heroLoop();
   intro();
   descr();
   batch();
   featured();
-  work();
-  method();
+  if ($("[data-work]")) work();
+  if ($("[data-method]")) method();
+  consCards();
+  consultoria();
+  plansTabs();
+  stages();
   manifesto();
   footer();
   // header mobile: transparente sobre o hero, claro depois dele
@@ -203,11 +328,8 @@ function heroParallax() {
   const mm = gsap.matchMedia();
   mm.add("(min-width: 768px)", () => {
     const tl = gsap.timeline({ defaults: { ease: "none" } });
-    tl.to(heroMedia, { y: "40vh", rotate: .01 }, 0)
-      .to(lines[0], { x: "15vw" }, 0)
-      .to(lines[1], { x: "4vw" }, 0)
-      .to(lines[2], { x: "-8vw" }, 0)
-      .to(lines[3], { x: "-5vw" }, 0);
+    tl.to(heroMedia, { y: "40vh", rotate: .01 }, 0);
+    ["15vw", "-6vw", "8vw", "-5vw"].forEach((x, i) => { if (lines[i]) tl.to(lines[i], { x }, 0); });
     ScrollTrigger.create({ trigger: hero, start: "top top", end: "bottom top", scrub: true, animation: tl });
   });
 }
@@ -267,7 +389,8 @@ function featured() {
   const sec = $("[data-featured]");
   const bs = bleedSlider();
   if (reduced) { bs.open(); return; } // sem troca automática
-  ScrollTrigger.create({ trigger: sec, start: "top 70%", once: true, onEnter: () => { bs.open(); bs.start(); } });
+  // sem reprodução automática: a troca é só pelos indicadores, setas do teclado ou deslize
+  ScrollTrigger.create({ trigger: sec, start: "top 70%", once: true, onEnter: () => bs.open() });
 }
 
 /* ---------------- BleedSlider ---------------- */
@@ -295,7 +418,7 @@ function bleedSlider() {
   };
   const lettersTo = (slide, open) => {
     const xs = scatter(slide);
-    $$(LS(), slide).forEach((el, i) => gsap.to(el, { x: open ? 0 : xs[i], duration: .8, ease: "slow-out", overwrite: "auto" }));
+    $$(LS(), slide).forEach((el, i) => gsap.to(el, { x: open ? 0 : xs[i], duration: .4, ease: "slow-out", overwrite: "auto" }));
   };
   // só o slide visível fica disponível para leitores de tela e teclado
   const a11y = (active) => slides.forEach((s) => { const on = s === active; s.toggleAttribute("inert", !on); s.setAttribute("aria-hidden", String(!on)); });
@@ -308,7 +431,7 @@ function bleedSlider() {
     outTl.kill();
     const xs = scatter(el);
     outTl = gsap.timeline()
-      .add(() => $$(LS(), el).forEach((l, i) => gsap.to(l, { x: xs[i], duration: .8, ease: "slow-out" })), 0)
+      .add(() => $$(LS(), el).forEach((l, i) => gsap.to(l, { x: xs[i], duration: .4, ease: "slow-out" })), 0)
       .to($("img", el), { xPercent: -25, duration: 1.2, ease: "slow-out" }, 0)
       .set(el, { clearProps: "zIndex" }, 1.2)
       .call(() => { el.classList.remove("is-active", "is-out"); gsap.set($("img", el), { xPercent: 0 }); }, null, 1.2);
@@ -335,7 +458,9 @@ function bleedSlider() {
     cta.setAttribute("href", destinations[i]);
     a11y(next);
     animateOut(prev); animateIn(next);
-    gsap.to(clients, { yPercent: -i * 25, duration: 1, ease: "slow-out" });
+    // troca suave de ~400 ms: foto, nome, informações e link mudam juntos; os controles não se movem
+    inTl.timeScale(3); outTl.timeScale(3);
+    gsap.to(clients, { yPercent: -i * 25, duration: .4, ease: "slow-out" });
   }
   const nextSlide = () => { if (allow && !changing) change((current + 1) % slides.length); };
   function resetTimer() { clearInterval(timer); if (running) timer = setInterval(nextSlide, 4000); }
@@ -362,7 +487,6 @@ function bleedSlider() {
   // só roda quando visível
   const io = new IntersectionObserver(([en]) => { if (running) allow = en.isIntersecting; }, { threshold: .3 });
   io.observe(wrap);
-  if (!reduced) { running = true; resetTimer(); running = false; }
 
   return {
     open: () => lettersTo(slides[current], true),
@@ -517,12 +641,13 @@ function footer() {
 /* ---------------- boot ---------------- */
 function boot() {
 lenis.stop();
-const seen = document.cookie.includes("mb_loaded=1");
-document.cookie = `mb_loaded=1; max-age=${2 * 86400}; path=/`;
-if (reduced || params.has("noloader")) {
-  gsap.set(lines, { xPercent: 0 }); gsap.set(navItems, { y: 0 }); gsap.set("[data-hero-grad]", { scaleY: 1 });
+// o loader completo (cases + MOCHI. BROTHERS) roda em toda visita à Home; ?simpleloader mostra a entrada curta
+const hashEl = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+if (hashEl && hashEl !== hero) document.fonts.ready.then(() => setTimeout(() => { ScrollTrigger.refresh(); lenis.scrollTo(hashEl, { immediate: true, force: true }); }, 60));
+if (reduced || params.has("noloader") || (hashEl && hashEl !== hero)) {
+  gsap.set(lines, { xPercent: 0 }); gsap.set(navItems, { y: 0 }); gsap.set("[data-hero-tag]", { autoAlpha: 1 }); gsap.set("[data-hero-grad]", { scaleY: 1 });
   finishLoad();
-} else if (seen && !params.has("fullloader")) simpleLoader();
+} else if (params.has("simpleloader")) simpleLoader();
 else fullLoader();
 }
 boot();

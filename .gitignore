@@ -4,3 +4,4 @@ dist-review/
 .reanimate/
 *.zip
 .DS_Store
+__pycache__/

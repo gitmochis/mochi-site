@@ -1,5 +1,5 @@
 // Gera o PDF da proposta no navegador (jsPDF, carregado só no clique). Nada é enviado a servidor.
-export async function propostaPDF({ fields = {}, plan, groups, totals }) {
+export async function propostaPDF({ fields = {}, plan, stages, out, intro, note }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 18, CW = W - M * 2;
@@ -23,7 +23,7 @@ export async function propostaPDF({ fields = {}, plan, groups, totals }) {
   y = 42; text("UMA MARCA INTEIRA.", M, 24, [255, 255, 255]);
   y = 52; text("UMA OPERAÇÃO DO SEU TAMANHO.", M, 24, [255, 255, 255]);
   y = 68; text(new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), M, 9, [200, 200, 195]);
-  if (plan) text(`Ponto de partida: ${plan}`, W - M, 9, [200, 200, 195], { align: "right" });
+  text(`Plano ${plan.name} · ${plan.term}`, W - M, 9, [200, 200, 195], { align: "right" });
   y = 92;
 
   // dados
@@ -35,32 +35,26 @@ export async function propostaPDF({ fields = {}, plan, groups, totals }) {
     y += 6;
   }
 
-  // itens por modalidade
-  const section = (title, list, total) => {
-    need(20); text(title, M, 14, INK); if (total) text(total, W - M, 14, BRAND, { align: "right" }); y += 4; rule(); y += 6;
-    if (!list.length) { text("Nenhum item selecionado.", M, 9, MUTED); y += 10; return; }
-    list.forEach((it) => {
-      const desc = doc.setFontSize(8).splitTextToSize(it.desc || "", CW - 16);
-      need(12 + desc.length * 3.6);
-      text(it.code, M, 8, MUTED); text(it.name, M + 16, 10.5, INK); text(it.price, W - M, 9, BRAND, { align: "right" }); y += 4.6;
-      doc.setFontSize(8); color(MUTED); desc.slice(0, 4).forEach((l) => { doc.text(l, M + 16, y); y += 3.6; });
-      y += 2.4; rule(); y += 5.5;
-    });
-    y += 4;
-  };
-  section("Criação · pagamento único", groups.u, totals.u);
-  section("Mensalidade · por mês", groups.m, totals.m);
-  section("Serviços avulsos · pagamento por execução", groups.x, totals.x);
+  // composição escolhida
+  const h = 40 + plan.items.length * 4.6; need(h + 8);
+  doc.setFillColor(...INK); doc.rect(M, y, CW, h, "F");
+  const y0 = y; y = y0 + 9; text(`PLANO ${plan.name.toUpperCase()} · MENSALIDADE`, M + 7, 7, [255, 255, 255]); text(plan.term, W - M - 7, 8, [200, 200, 195], { align: "right" });
+  y = y0 + 20; text(plan.price, M + 7, 19, [255, 255, 255]); y = y0 + 26; text(plan.cond, M + 7, 8.5, [200, 200, 195]);
+  y = y0 + 34; text(plan.phrase, M + 7, 9.5, [255, 255, 255]); y = y0 + 40;
+  plan.items.forEach((i) => { text(i, M + 7, 8.5, [200, 200, 195]); y += 4.6; });
+  y = y0 + h + 12;
+  wrap(intro, 10, INK); y += 7;
 
-  // composição
-  need(44);
-  doc.setFillColor(...INK); doc.rect(M, y, CW, 36, "F");
-  const y0 = y; y = y0 + 9; text("SUA COMPOSIÇÃO", M + 7, 7, [255, 255, 255]); text(totals.count, W - M - 7, 8, [200, 200, 195], { align: "right" });
-  y = y0 + 18; text("CRIAÇÃO · PAGAMENTO ÚNICO", M + 7, 6.5, [200, 200, 195]); text("MENSALIDADE · POR MÊS", M + CW / 2, 6.5, [200, 200, 195]);
-  y = y0 + 28; text(totals.u, M + 7, 17, [255, 255, 255]); text(totals.m, M + CW / 2, 17, [255, 255, 255]);
-  y = y0 + 46;
-  wrap("Direção, roteiros dentro do volume contratado, atendimento, reunião mensal e Metrificai incluídos na operação. Produção, verba de mídia, deslocamento, diárias e necessidades adicionais são orçados à parte. Valores a partir de variam conforme complexidade e escopo de produção. Referências em validação.", 8);
-  y += 3; wrap("Valores do catálogo de referência. Composição e condições ajustáveis na jornada.", 8);
+  // escopo por etapa: cada item indica só em qual plano está incluído
+  const section = (title, sub, list) => {
+    need(26); text(title, M, 14, INK); y += 5; if (sub) { text(sub, M, 8.5, MUTED); y += 4; } rule(); y += 5.5;
+    if (!list.length) { text("Nenhum item selecionado.", M, 9, MUTED); y += 10; return; }
+    list.forEach((it) => { need(9); text(it.code, M, 8, BRAND); text(it.name, M + 16, 10, INK); text(it.inc, W - M, 8, MUTED, { align: "right" }); y += 3; rule(); y += 5.2; });
+    y += 6;
+  };
+  stages.forEach((s) => section(s.title, s.sub, s.items));
+  section("Serviços fora dos planos · sob consulta", "", out);
+  wrap(note, 8);
 
   // rodapé em todas as páginas
   const n = doc.getNumberOfPages();
