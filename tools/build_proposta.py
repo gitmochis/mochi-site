@@ -65,10 +65,11 @@ def rows(st):
 views = []
 # 05 planos
 plans = ''.join(f'''<article class="pplan{" is-on" if k == 'pro' else ''}" data-plan="{k}">
-        <p class="pplan__k">PLANO</p><h3 class="pplan__t">{n}</h3><p class="pplan__s">{f}</p>
+        <p class="pplan__k">PLANO · {ph.upper()}</p><h3 class="pplan__t">{n}</h3><p class="pplan__s">{f}</p>
         <p class="pplan__v"><span data-plan-price="{k}">{v[0]}/mês</span></p><p class="pplan__m" data-plan-cond>{TERMS[0][2]}</p>
+        <ul class="pplan__i">{''.join(f'<li>{i}</li>' for i in it)}</ul>
         <button type="button" class="pill pill--paper pplan__b" data-choose="{k}"><span class="pill__t">ESCOLHER</span></button>
-      </article>''' for k, n, v, f, it in PLANS)
+      </article>''' for k, n, v, f, it, ph in PLANS)
 views.append(f'''<section class="pview is-on" data-view="planos" aria-label="Planos e dados">
       <div class="pab"><p class="pk">AGORA, A EXTENSÃO DO SEU PROJETO</p><h1 class="pab__t" data-split-lines>VAMOS DESENHAR<br>SUA PROPOSTA.</h1></div>
       <div class="pdata">
@@ -93,7 +94,7 @@ for st in STAGES:
         {SUMMARY}
       </div>
     </section>''')
-RES = ''.join(f'''<section class="pres__s" data-res-stage><h2 class="pres__h">{i:02d}. {st[2]}</h2><p class="pres__p">{' '.join(st[5])}</p>''' + ''.join(f'<div class="pres__r" data-res-srv="{c}"><span class="pres__c">{c}</span><span>{E(n)}</span><span class="pres__i">{E(inc.split(" · ")[0])}</span></div>' for c, n, inc, d, r in st[6]) + '</section>' for i, st in enumerate(STAGES[:4], 1))
+RES = ''.join(f'''<section class="pres__s" data-res-stage><h2 class="pres__h">{i:02d}. {st[2]}</h2><p class="pres__p">{' '.join(st[5])}</p>''' + ''.join(f'<div class="pres__r" data-res-srv="{c}"><span class="pres__c">{c}</span><span>{E(n)}</span><span class="pres__i">{E(inc.split(" · ")[0] if inc.startswith("Fora") else inc)}</span></div>' for c, n, inc, d, r in st[6]) + '</section>' for i, st in enumerate(STAGES[:4], 1))
 views.append(f'''<section class="pview" data-view="resumo" aria-label="Resumo">
       <div class="pab"><p class="pk">A PROPOSTA QUE CONSTRUÍMOS NESTA CONVERSA</p><h1 class="pab__t is-sm">UMA MARCA INTEIRA.<br>UMA OPERAÇÃO<br>DO SEU TAMANHO.</h1></div>
       <div class="pbody">

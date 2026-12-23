@@ -173,6 +173,7 @@ body:not(.is-loading) .loader { display: none; }
 .slide.is-active, .slide.is-in, .slide.is-out { display: block; }
 .slide__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
 .slide__img.is-tall { height: calc(2205 * var(--u)); object-position: top; }
+.slide__img.is-turbo { left: calc(-271 * var(--u)); right: auto; width: calc(1934 * var(--u)); height: max(100%, calc(1089 * var(--u))); max-width: none; object-position: top; }
 .slide__letters { position: absolute; inset: 0 auto auto 0; height: calc(801 * var(--u)); }
 .slide__letters .L {
   position: absolute; top: calc(var(--t) * var(--u)); left: calc(var(--l) * var(--u)); white-space: pre;
@@ -184,7 +185,7 @@ body:not(.is-loading) .loader { display: none; }
 .slide__letters.is-diff .L { mix-blend-mode: difference; opacity: .9; }
 .slide__tag { position: absolute; left: calc(1125 * var(--u)); top: calc(90 * var(--u)); width: calc(300 * var(--u)); color: var(--white); font-size: calc(31 * var(--u)); line-height: calc(39 * var(--u)); }
 .slide__tag span { display: block; }
-.slide__tag.is-turbo { left: calc(1090 * var(--u)); top: calc(88 * var(--u)); width: calc(345 * var(--u)); font-size: calc(29 * var(--u)); line-height: calc(30 * var(--u)); }
+.slide__tag.is-turbo { left: calc(1210 * var(--u)); top: calc(83 * var(--u)); width: calc(217 * var(--u)); }
 .slide__tag.is-criativi { line-height: calc(33 * var(--u)); }
 
 .slider__grad { position: absolute; inset: auto 0 0; height: calc(201 * var(--u)); background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.7)); z-index: 5; pointer-events: none; }
@@ -365,6 +366,7 @@ body:not(.is-loading) .loader { display: none; }
   .slider { background: var(--ink); }
   .slide__letters, .slide__tag, .slider__nav .sn-label, .slider__nav .sn-all, .slider__nav .sn-proj, .slider__nav .sn-cta { display: none; }
   .slide__img.is-tall { height: 100%; object-position: 50% 20%; }
+  .slide__img.is-turbo { left: 0; width: 100%; height: 100%; object-position: 50% 0; }
   .slide__m { display: block; position: absolute; inset: 0; color: var(--white); z-index: 2; }
   .slide__m .Lm {
     position: absolute; top: calc(var(--t) * var(--m)); left: calc(var(--l) * var(--m)); white-space: pre;
