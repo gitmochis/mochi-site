@@ -30,7 +30,7 @@
   .intro__p.n1 { top: calc(480 * var(--m)); } .intro__p.n2 { top: calc(562 * var(--m)); }
   .intro__p.n1, .intro__p.n2 { width: calc(334 * var(--m)); font-size: calc(16 * var(--m)); }
   .intro__btn { left: calc(105 * var(--m)); top: calc(660 * var(--m)); }
-  .slide__m-desc { top: calc(372 * var(--m)); } .s-azevedo .Lm:nth-of-type(3) { top: calc(420 * var(--m)); } .s-turbo .slide__m-desc { display: none; }
+  .slide__m-desc { top: calc(372 * var(--m)); } .s-azevedo .Lm:nth-of-type(3) { top: calc(420 * var(--m)); }
   .mrm { font-size: calc(34 * var(--m)); letter-spacing: -.045em; left: calc(20 * var(--m)); }
   .mrm:nth-child(even) { left: calc(32 * var(--m)); }
   .stg__t, .stg__i:nth-child(4) .stg__t { font-size: calc(40 * var(--m)); }

@@ -402,7 +402,7 @@ function bleedSlider() {
   const clients = $("[data-clients]", wrap);
   const activeNr = $("[data-slide-active]", wrap);
   const cta = $("[data-slider-cta]", wrap);
-  const destinations = ["/cases/azevedo-beauty/", "/cases/koyfer/", "/cases/turbo-tintas/", "/cases/criativi-concept/"];
+  const destinations = ["/cases/azevedo-beauty/", "/cases/koyfer/", "/cases/criativi-concept/"];
   let current = 0, z = 2, timer = null, changing = false, allow = false, running = false;
   let inTl = gsap.timeline(), outTl = gsap.timeline();
 
