@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CustomEase } from "gsap/CustomEase";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import "./som.js";
 
 gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText);
 CustomEase.create("main", "0.44, 0.01, 0, 1");

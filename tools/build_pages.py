@@ -24,7 +24,7 @@ def head(title, desc):
   <meta name="description" content="{html.escape(desc)}" />
   <link rel="stylesheet" href="/src/style.css" />
   <link rel="stylesheet" href="/src/pages.css" />
-  <link rel="stylesheet" href="/src/mobile.css" />
+  <link rel="stylesheet" href="/mobile.css" />
 </head>'''
 
 def header(variant, bold=False, current='cases'):

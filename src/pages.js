@@ -7,6 +7,7 @@ import { CustomEase } from "gsap/CustomEase";
 import { SplitText } from "gsap/SplitText";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
+import "./som.js";
 import { proposta, contato } from "./proposta.js";
 import { etapas } from "./etapas.js";
 import { metodoPins, metodoAnims } from "./metodo.js";

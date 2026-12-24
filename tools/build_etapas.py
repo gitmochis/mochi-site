@@ -11,7 +11,7 @@ ETAPAS = [('despertar', 'Despertar'), ('revelacao', 'Revelação'), ('manifestac
 def mtabs(cur):
     return '<nav class="mtabs" aria-label="Etapas do Método Satori">' + ''.join(f'<a class="mtab{" is-on" if k == cur else ""}" href="/metodo/{k}/"{" aria-current=page" if k == cur else ""}>{n}</a>' for k, n in ETAPAS) + '</nav>'
 def page(title, desc, body, key):
-    return f'''{head(title, desc).replace('  <link rel="stylesheet" href="/src/mobile.css" />', '  <link rel="stylesheet" href="/src/metodo.css" />' + chr(10) + '  <link rel="stylesheet" href="/src/mobile.css" />')}
+    return f'''{head(title, desc).replace('  <link rel="stylesheet" href="/mobile.css" />', '  <link rel="stylesheet" href="/src/metodo.css" />' + chr(10) + '  <link rel="stylesheet" href="/mobile.css" />')}
 <body data-page="{key}">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" data-main>
